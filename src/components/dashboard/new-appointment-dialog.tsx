@@ -9,7 +9,10 @@ import {
     ChevronRight,
     Clock3,
     UserRound,
-    Users,
+    ChevronsUpDown,
+    Search,
+    Phone,
+    Plus,
 } from "lucide-react";
 
 import {
@@ -20,6 +23,21 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
+
+import {
+    Command,
+    CommandEmpty,
+    CommandGroup,
+    CommandInput,
+    CommandItem,
+    CommandList,
+} from "@/components/ui/command";
+
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from "@/components/ui/popover";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -135,6 +153,8 @@ export function NewAppointmentDialog({
     const [clientId, setClientId] = useState("");
     const [customerName, setCustomerName] = useState("");
     const [whatsapp, setWhatsapp] = useState("");
+
+    const [clientOpen, setClientOpen] = useState(false);
 
     const [selectedServices, setSelectedServices] = useState<string[]>(
         []
@@ -281,12 +301,11 @@ export function NewAppointmentDialog({
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent
                 className="
-                    w-[calc(100%-24px)]
-                    max-w-xl
-                    overflow-hidden
+                    w-[calc(100%-2rem)]
+                    max-w-130
+                    sm:max-w-130
                     border-neutral-800
                     bg-[#090909]
-                    p-0
                     text-white
                     shadow-2xl
                 "
@@ -382,115 +401,317 @@ export function NewAppointmentDialog({
                 </div>
 
                 {/* Content */}
-                <div className="max-h-[60vh] overflow-y-auto px-6 py-6">
+                <div className="max-h-[50vh] overflow-y-auto px-3 py-3">
                     {/* STEP 1 */}
                     {step === 1 && (
                         <div className="space-y-5">
-                            <div>
-                                <div className="mb-2 flex items-center gap-2">
-                                    <Users
-                                        size={17}
-                                        className="text-emerald-400"
-                                    />
+                            {/* Cliente */}
+                            <div className="flex flex-col gap-2">
+                                <label className="text-[13px] font-normal text-white/60">
+                                    BUSCAR CLIENTE
+                                </label>
 
-                                    <label className="text-sm font-semibold">
-                                        Cliente existente
-                                    </label>
-                                </div>
-
-                                <Select
-                                    value={clientId}
-                                    onValueChange={(value) => {
-                                        if (!value) return;
-                                        
-                                        setClientId(value);
-
-                                        if (value === "new") {
-                                            setCustomerName("");
-                                            setWhatsapp("");
-                                        }
-                                    }}
+                                <Popover
+                                    open={clientOpen}
+                                    onOpenChange={setClientOpen}
                                 >
-                                    <SelectTrigger className="h-11 border-neutral-800 bg-neutral-950">
-                                        <SelectValue placeholder="Selecione um cliente" />
-                                    </SelectTrigger>
+                                    <PopoverTrigger
+                                        render={
+                                            <button
+                                                type="button"
+                                                className="
+                                                    flex
+                                                    h-12
+                                                    w-full
+                                                    items-center
+                                                    justify-between
+                                                    rounded-xl
+                                                    border
+                                                    border-neutral-800
+                                                    bg-neutral-950
+                                                    px-4
+                                                    text-left
+                                                    transition
+                                                    hover:border-neutral-700
+                                                "
+                                            />
+                                        }>
+                                            <div className="flex min-w-0 items-center gap-3">
+                                                <Search
+                                                    size={19}
+                                                    className="shrink-0 text-neutral-500"
+                                                />
 
-                                    <SelectContent>
-                                        <SelectItem value="new">
-                                            + Novo cliente
-                                        </SelectItem>
+                                                <span
+                                                    className={
+                                                        clientId
+                                                            ? "truncate text-sm text-white"
+                                                            : "text-sm text-neutral-500"
+                                                    }
+                                                >
+                                                    {clientId === "new"
+                                                        ? "Novo cliente"
+                                                        : clientId
+                                                        ? clients.find(
+                                                                (client) =>
+                                                                    client.id ===
+                                                                    clientId
+                                                            )?.name
+                                                        : "Selecione ou digite para buscar..."}
+                                                </span>
+                                            </div>
 
-                                        {clients.map((client) => (
-                                            <SelectItem
-                                                key={client.id}
-                                                value={client.id}
-                                            >
-                                                {client.name}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
+                                            <ChevronsUpDown
+                                                size={17}
+                                                className="shrink-0 text-neutral-500"
+                                            />
+                                    </PopoverTrigger>
 
-                                <p className="mt-2 text-xs text-neutral-500">
-                                    Se o cliente já estiver cadastrado,
-                                    selecione-o para preencher os dados.
-                                </p>
-                            </div>
-
-                            <div className="space-y-2">
-                                <label className="text-sm font-semibold">
-                                    Nome completo
-                                </label>
-
-                                <div className="relative">
-                                    <UserRound
-                                        size={17}
+                                    <PopoverContent
+                                        side="bottom"
+                                        align="start"
+                                        sideOffset={8}
                                         className="
-                                            absolute
-                                            left-3
-                                            top-1/2
-                                            -translate-y-1/2
-                                            text-neutral-500
-                                        "
-                                    />
-
-                                    <Input
-                                        value={customerName}
-                                        onChange={(event) =>
-                                            setCustomerName(
-                                                event.target.value
-                                            )
-                                        }
-                                        placeholder="Nome completo do cliente"
-                                        className="
-                                            h-11
+                                            w-(--anchor-width)
+                                            min-w-75
+                                            max-w-[calc(100vw-2rem)]
+                                            max-h-65
+                                            overflow-hidden
                                             border-neutral-800
-                                            bg-neutral-950
-                                            pl-10
+                                            bg-[#0b0b0b]
+                                            p-0
+                                            text-white
                                         "
-                                    />
-                                </div>
+                                    >
+                                        <Command className="bg-[#0b0b0b]">
+                                            <CommandInput
+                                                placeholder="Digite para buscar..."
+                                                className="
+                                                    h-12
+                                                    border-none
+                                                    text-sm
+                                                    text-white
+                                                    placeholder:text-neutral-500
+                                                "
+                                            />
+
+                                            <CommandList className="max-h-70">
+                                                <CommandEmpty className="py-6 text-sm text-neutral-500">
+                                                    Nenhum cliente encontrado.
+                                                </CommandEmpty>
+
+                                                <CommandGroup>
+                                                    {/* Novo cliente */}
+                                                    <CommandItem
+                                                        value="novo cliente"
+                                                        onSelect={() => {
+                                                            setClientId("new");
+                                                            setCustomerName("");
+                                                            setWhatsapp("");
+                                                            setClientOpen(false);
+                                                        }}
+                                                        className="
+                                                            cursor-pointer
+                                                            px-3
+                                                            py-3
+                                                            aria-selected:bg-emerald-500/10
+                                                        "
+                                                    >
+                                                        <div
+                                                            className="
+                                                                mr-3
+                                                                flex
+                                                                h-10
+                                                                w-10
+                                                                shrink-0
+                                                                items-center
+                                                                justify-center
+                                                                rounded-full
+                                                                bg-emerald-950/60
+                                                                text-emerald-400
+                                                            "
+                                                        >
+                                                            <Plus size={20} />
+                                                        </div>
+
+                                                        <div>
+                                                            <p className="text-sm font-semibold text-white">
+                                                                Novo Cliente
+                                                            </p>
+
+                                                            <p className="text-xs text-neutral-500">
+                                                                Cadastrar novo cliente
+                                                            </p>
+                                                        </div>
+
+                                                        <Check
+                                                            size={16}
+                                                            className={`
+                                                                ml-auto
+                                                                ${
+                                                                    clientId === "new"
+                                                                        ? "opacity-100 text-emerald-400"
+                                                                        : "opacity-0"
+                                                                }
+                                                            `}
+                                                        />
+                                                    </CommandItem>
+
+                                                    {/* Clientes existentes */}
+                                                    {clients.map((client) => {
+                                                        const selected =
+                                                            clientId === client.id;
+
+                                                        return (
+                                                            <CommandItem
+                                                                key={client.id}
+                                                                value={`${client.name} ${client.whatsapp}`}
+                                                                onSelect={() => {
+                                                                    setClientId(
+                                                                        client.id
+                                                                    );
+                                                                    setCustomerName(
+                                                                        client.name
+                                                                    );
+                                                                    setWhatsapp(
+                                                                        client.whatsapp
+                                                                    );
+                                                                    setClientOpen(
+                                                                        false
+                                                                    );
+                                                                }}
+                                                                className="
+                                                                    cursor-pointer
+                                                                    px-3
+                                                                    py-3
+                                                                    aria-selected:bg-emerald-500/10
+                                                                "
+                                                            >
+                                                                <div
+                                                                    className="
+                                                                        mr-3
+                                                                        flex
+                                                                        h-10
+                                                                        w-10
+                                                                        shrink-0
+                                                                        items-center
+                                                                        justify-center
+                                                                        rounded-full
+                                                                        bg-neutral-900
+                                                                        text-sm
+                                                                        font-medium
+                                                                        text-neutral-300
+                                                                    "
+                                                                >
+                                                                    {client.name
+                                                                        .charAt(0)
+                                                                        .toUpperCase()}
+                                                                </div>
+
+                                                                <div className="min-w-0">
+                                                                    <p className="truncate text-sm font-semibold text-white">
+                                                                        {client.name}
+                                                                    </p>
+
+                                                                    <p className="mt-0.5 text-xs text-neutral-500">
+                                                                        {client.whatsapp}
+                                                                    </p>
+                                                                </div>
+
+                                                                <Check
+                                                                    size={16}
+                                                                    className={`
+                                                                        ml-auto
+                                                                        ${
+                                                                            selected
+                                                                                ? "opacity-100 text-emerald-400"
+                                                                                : "opacity-0"
+                                                                        }
+                                                                    `}
+                                                                />
+                                                            </CommandItem>
+                                                        );
+                                                    })}
+                                                </CommandGroup>
+                                            </CommandList>
+                                        </Command>
+                                    </PopoverContent>
+                                </Popover>
                             </div>
 
-                            <div className="space-y-2">
-                                <label className="text-sm font-semibold">
-                                    WhatsApp
-                                </label>
+                            {/* Nome + WhatsApp */}
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                {/* Nome */}
+                                <div className="flex flex-col gap-2">
+                                    <label className="text-[13px] font-normal text-white/60">
+                                        NOME COMPLETO
+                                    </label>
 
-                                <Input
-                                    value={whatsapp}
-                                    onChange={(event) =>
-                                        setWhatsapp(
-                                            event.target.value
-                                        )
-                                    }
-                                    placeholder="(83) 99999-9999"
-                                    className="
-                                        h-11
-                                        border-neutral-800
-                                        bg-neutral-950
-                                    "
-                                />
+                                    <div className="relative">
+                                        <UserRound
+                                            size={18}
+                                            className="
+                                                absolute
+                                                left-3
+                                                top-1/2
+                                                -translate-y-1/2
+                                                text-neutral-500
+                                            "
+                                        />
+
+                                        <Input
+                                            value={customerName}
+                                            onChange={(event) =>
+                                                setCustomerName(
+                                                    event.target.value
+                                                )
+                                            }
+                                            placeholder="Nome do cliente"
+                                            className="
+                                                h-12
+                                                border-neutral-800
+                                                bg-neutral-950
+                                                pl-10
+                                            "
+                                        />
+                                    </div>
+                                </div>
+
+                                {/* WhatsApp */}
+                                <div className="flex flex-col gap-2">
+                                    <label className="text-[13px] font-normal text-white/60">
+                                        WHATSAPP
+                                    </label>
+
+                                    <div className="relative">
+                                        <Phone
+                                            size={18}
+                                            className="
+                                                absolute
+                                                left-3
+                                                top-1/2
+                                                -translate-y-1/2
+                                                text-neutral-500
+                                            "
+                                        />
+
+                                        <Input
+                                            value={whatsapp}
+                                            onChange={(event) =>
+                                                setWhatsapp(
+                                                    event.target.value
+                                                )
+                                            }
+                                            placeholder="(11) 99999-9999"
+                                            className="
+                                                h-12
+                                                border-neutral-800
+                                                bg-neutral-950
+                                                pl-10
+                                            "
+                                        />
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     )}
@@ -781,14 +1002,13 @@ export function NewAppointmentDialog({
                 </div>
 
                 {/* Footer */}
-                <DialogFooter className="border-t border-neutral-800 bg-[#0b0b0b] px-6 py-4">
+                <DialogFooter className="border-t border-neutral-700  bg-[#171616]">
                     <div className="flex w-full items-center justify-between gap-3">
                         {step > 1 ? (
                             <Button
                                 type="button"
-                                variant="outline"
                                 onClick={handleBack}
-                                className="border-neutral-800"
+                                className="text-[14px] font-medium text-white px-6 py-5.5"
                             >
                                 <ChevronLeft size={16} />
                                 Voltar
@@ -796,9 +1016,8 @@ export function NewAppointmentDialog({
                         ) : (
                             <Button
                                 type="button"
-                                variant="outline"
                                 onClick={() => onOpenChange(false)}
-                                className="border-neutral-800"
+                                className="text-[14px] font-medium text-white/50 px-6 py-5.5"
                             >
                                 Cancelar
                             </Button>
@@ -814,12 +1033,15 @@ export function NewAppointmentDialog({
                                         !whatsapp.trim())
                                 }
                                 className="
+                                    text-[14px]
+                                    font-semibold
+                                    px-6 py-5.5
                                     bg-emerald-500
                                     text-black
                                     hover:bg-emerald-400
                                 "
                             >
-                                Continuar
+                                Próximo
                                 <ChevronRight size={16} />
                             </Button>
                         ) : (
@@ -828,6 +1050,9 @@ export function NewAppointmentDialog({
                                 onClick={handleSubmit}
                                 disabled={!date || !time}
                                 className="
+                                    text-[14px]
+                                    font-semibold
+                                    px-6 py-5.5
                                     bg-emerald-500
                                     text-black
                                     hover:bg-emerald-400
