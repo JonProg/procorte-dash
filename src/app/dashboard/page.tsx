@@ -10,7 +10,7 @@ import { MetricCards } from "@/components/dashboard/metric-cards";
 import { UpcomingAppointments } from "@/components/dashboard/upcoming-appointments";
 import { QuickActions } from "@/components/dashboard/quick-actions";
 import { MobileBottomNav } from "@/components/dashboard/mobile-bottom-nav";
-import { NewAppointmentDialog } from "@/components/dashboard/new-appointment-dialog";
+import { NewAppointmentDialog } from "@/components/dashboard/new-appointment/new-appointment-dialog";
 
 export default function HomePage() {
     const [appointmentDialogOpen, setAppointmentDialogOpen] =
