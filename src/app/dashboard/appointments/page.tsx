@@ -24,6 +24,7 @@ import {
 } from "@/components/appointments/appointment-list";
 
 import { DashboardSidebar } from "@/components/dashboard/sidebar";
+import { NewAppointmentDialog } from "@/components/dashboard/new-appointment/new-appointment-dialog";
 
 const appointments: Appointment[] = [
     {
@@ -53,6 +54,9 @@ const appointments: Appointment[] = [
 ];
 
 export default function AppointmentsPage() {
+    const [appointmentDialogOpen, setAppointmentDialogOpen] =
+        useState(false);
+
     const [dateFilter, setDateFilter] =
         useState<DateFilter>("all");
 
@@ -92,10 +96,6 @@ export default function AppointmentsPage() {
         );
     }, [search, status]);
 
-    function handleNewAppointment() {
-        console.log("Novo agendamento");
-    }
-
     return (
         <div className="min-h-screen bg-[#050505] text-white">
             <DashboardSidebar />
@@ -112,9 +112,14 @@ export default function AppointmentsPage() {
                     "
                 >
                     <AppointmentsHeader
-                        onNewAppointment={
-                            handleNewAppointment
+                        onNewAppointment={() =>
+                            setAppointmentDialogOpen(true)
                         }
+                    />
+
+                    <NewAppointmentDialog
+                        open={appointmentDialogOpen}
+                        onOpenChange={setAppointmentDialogOpen}
                     />
 
                     <AppointmentsStats />

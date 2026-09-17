@@ -2,6 +2,10 @@
 
 import { useState } from "react";
 
+import { useRouter } from "next/navigation";
+
+import { useAuth } from "@/providers/auth-context";
+
 import { DashboardSidebar } from "@/components/dashboard/sidebar";
 import { DashboardHeader } from "@/components/dashboard/dashboard-header";
 import { WelcomeCard } from "@/components/dashboard/welcome-card";
@@ -13,8 +17,27 @@ import { MobileBottomNav } from "@/components/dashboard/mobile-bottom-nav";
 import { NewAppointmentDialog } from "@/components/dashboard/new-appointment/new-appointment-dialog";
 
 export default function HomePage() {
+    const {
+        user,
+        loading,
+    } = useAuth();
+
     const [appointmentDialogOpen, setAppointmentDialogOpen] =
         useState(false);
+
+    const router = useRouter();
+
+    if (loading) {
+        return (
+            <div className="flex min-h-screen items-center justify-center bg-[#050505] text-white">
+                Carregando...
+            </div>
+        );
+    }
+
+    if (!user) {
+        return null;
+    }
 
     return (
         <div className="min-h-screen bg-[#050505] text-white">
@@ -27,7 +50,10 @@ export default function HomePage() {
                     <DashboardHeader />
 
                     <div className="space-y-4">
-                        <WelcomeCard />
+                        <WelcomeCard
+                            name={user.name}
+                        />
+
                         <WhatsAppCard />
                     </div>
 
@@ -36,17 +62,21 @@ export default function HomePage() {
                             onNewAppointment={() =>
                                 setAppointmentDialogOpen(true)
                             }
+                            onViewAppointments={() =>
+                                router.push(
+                                    "/dashboard/appointments"
+                                )
+                            }
                         />
                     </section>
 
                     <section className="mt-6">
                         <UpcomingAppointments />
                     </section>
-                    
+
                     <section className="mt-6">
                         <MetricCards />
                     </section>
-
                 </div>
             </main>
 
@@ -58,9 +88,10 @@ export default function HomePage() {
 
             <NewAppointmentDialog
                 open={appointmentDialogOpen}
-                onOpenChange={setAppointmentDialogOpen}
+                onOpenChange={
+                    setAppointmentDialogOpen
+                }
             />
-
         </div>
     );
 }

@@ -10,10 +10,12 @@ import { Card } from "@/components/ui/card";
 
 interface QuickActionsProps {
   onNewAppointment?: () => void;
+  onViewAppointments?: () => void;
 }
 
 export function QuickActions({
   onNewAppointment,
+  onViewAppointments
 }: QuickActionsProps) {
   return (
     <div className="grid gap-3 md:grid-cols-3">
@@ -34,6 +36,7 @@ export function QuickActions({
         icon={<Scissors size={20} />}
         title="Ver Agendamentos"
         description="Gerenciar todos os horários"
+        onClick={onViewAppointments} 
       />
     </div>
   );

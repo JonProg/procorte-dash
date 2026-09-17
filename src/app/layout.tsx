@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import { QueryProvider } from "../providers/query-provider";
+import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
 const poppins = Poppins({
@@ -24,6 +25,28 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <QueryProvider>
           {children}
+          <Toaster
+              theme="dark"
+              richColors
+              position="top-right"
+              duration={2500}
+              toastOptions={{
+                  classNames: {
+                      toast: `
+                          w-[15px]
+                          min-h-0
+                          cursor-pointer
+                          bg-[#090909]
+                          border-neutral-800
+                          text-white
+                          px-4
+                          py-3
+                      `,
+                      title: "text-sm font-semibold text-white",
+                      description: "mt-0.5 text-xs text-neutral-400",
+                  },
+              }}
+          />
         </QueryProvider>
       </body>
     </html>
