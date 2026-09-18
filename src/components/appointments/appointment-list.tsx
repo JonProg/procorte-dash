@@ -1,10 +1,11 @@
-import {
-    Appointment,
-    AppointmentCard,
-} from "./appointment-card";
+import { AppointmentCard } from "./appointment-card";
+import type { Appointment } from "./appointment-types";
 
 interface AppointmentListProps {
     appointments: Appointment[];
+    onCancel?: (
+        appointment: Appointment
+    ) => void | Promise<void>;
 }
 
 function groupByDate(
@@ -27,6 +28,7 @@ function groupByDate(
 
 export function AppointmentList({
     appointments,
+    onCancel,
 }: AppointmentListProps) {
     if (appointments.length === 0) {
         return (
@@ -73,6 +75,9 @@ export function AppointmentList({
                                         }
                                         appointment={
                                             appointment
+                                        }
+                                        onCancel={
+                                            onCancel
                                         }
                                     />
                                 )

@@ -5,30 +5,42 @@ import {
     XCircle,
 } from "lucide-react";
 
-const stats = [
-    {
-        label: "Hoje",
-        value: "0",
-        icon: CalendarDays,
-    },
-    {
-        label: "Confirmados (Mês)",
-        value: "2",
-        icon: CheckCircle2,
-    },
-    {
-        label: "Pendentes (Mês)",
-        value: "0",
-        icon: Clock3,
-    },
-    {
-        label: "Cancelados (Mês)",
-        value: "0",
-        icon: XCircle,
-    },
-];
+interface AppointmentsStatsProps {
+    today: number;
+    confirmed: number;
+    pending: number;
+    cancelled: number;
+}
 
-export function AppointmentsStats() {
+export function AppointmentsStats({
+    today,
+    confirmed,
+    pending,
+    cancelled,
+}: AppointmentsStatsProps) {
+    const stats = [
+        {
+            label: "Hoje",
+            value: today,
+            icon: CalendarDays,
+        },
+        {
+            label: "Confirmados (Mês)",
+            value: confirmed,
+            icon: CheckCircle2,
+        },
+        {
+            label: "Pendentes (Mês)",
+            value: pending,
+            icon: Clock3,
+        },
+        {
+            label: "Cancelados (Mês)",
+            value: cancelled,
+            icon: XCircle,
+        },
+    ];
+
     return (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {stats.map((stat) => {

@@ -28,29 +28,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 import { Button } from "@/components/ui/button";
-
-export interface Appointment {
-    id: string;
-    customerName: string;
-    customerPhone: string;
-    date: string;
-    time: string;
-    serviceName: string;
-    duration: number;
-    price: number;
-    status:
-        | "PENDING"
-        | "CONFIRMED"
-        | "CANCELLED"
-        | "COMPLETED";
-    paymentMethod?: string;
-}
+import { AppointmentDetailsDialog } from "./appointment-details-dialog";
+import type { Appointment } from "./appointment-types";
 
 interface AppointmentCardProps {
     appointment: Appointment;
-
-    // Deixamos preparado para conectar com a API depois.
-    onCancel?: (appointment: Appointment) => void;
+    onCancel?: (appointment: Appointment) => void | Promise<void>;
 }
 
 const statusConfig = {
@@ -79,11 +62,33 @@ const statusConfig = {
     },
 };
 
+function getPaymentMethodLabel(paymentMethod?: string) {
+    switch (paymentMethod) {
+        case "PIX":
+            return "Pix";
+
+        case "CARD":
+            return "Cartão";
+
+        case "CASH":
+            return "Dinheiro";
+
+        default:
+            return paymentMethod;
+    }
+}
+
 export function AppointmentCard({
     appointment,
     onCancel,
 }: AppointmentCardProps) {
     const [cancelDialogOpen, setCancelDialogOpen] =
+        useState(false);
+
+    const [cancelling, setCancelling] =
+        useState(false);
+
+    const [detailsDialogOpen, setDetailsDialogOpen] =
         useState(false);
 
     const status =
@@ -93,17 +98,22 @@ export function AppointmentCard({
         .charAt(0)
         .toUpperCase();
 
-    /*
-     * Apenas agendamentos pendentes ou confirmados
-     * podem ser cancelados.
-     */
     const canCancel =
         appointment.status === "PENDING" ||
         appointment.status === "CONFIRMED";
 
-    function handleCancel() {
-        onCancel?.(appointment);
-        setCancelDialogOpen(false);
+    async function handleCancel() {
+        if (!onCancel || cancelling) return;
+
+        try {
+            setCancelling(true);
+
+            await onCancel(appointment);
+
+            setCancelDialogOpen(false);
+        } finally {
+            setCancelling(false);
+        }
     }
 
     return (
@@ -226,9 +236,11 @@ export function AppointmentCard({
 
                             {appointment.paymentMethod && (
                                 <div className="flex items-center gap-1.5 text-[11px] text-neutral-500">
-                                    <Clock3 size={12} />
-
-                                    {appointment.paymentMethod}
+                                    <span>
+                                        {getPaymentMethodLabel(
+                                            appointment.paymentMethod
+                                        )}
+                                    </span>
                                 </div>
                             )}
                         </div>
@@ -237,6 +249,9 @@ export function AppointmentCard({
                         <div className="ml-auto flex items-center gap-2">
                             <button
                                 type="button"
+                                onClick={() =>
+                                    setDetailsDialogOpen(true)
+                                }
                                 className="
                                     inline-flex
                                     h-10
@@ -264,7 +279,6 @@ export function AppointmentCard({
                                 </span>
                             </button>
 
-                            {/* Menu */}
                             <DropdownMenu>
                                 <DropdownMenuTrigger
                                     className="
@@ -326,7 +340,6 @@ export function AppointmentCard({
                 </div>
             </div>
 
-            {/* CONFIRMAÇÃO DE CANCELAMENTO */}
             <Dialog
                 open={cancelDialogOpen}
                 onOpenChange={setCancelDialogOpen}
@@ -334,38 +347,43 @@ export function AppointmentCard({
                 <DialogContent
                     className="
                         w-[calc(100%-2rem)]
+                        sm:max-w-110
                         max-w-md
+                        p-8
+                        border
                         border-neutral-800
                         bg-[#0b0b0b]
                         text-white
                     "
                 >
                     <DialogHeader>
-                        <DialogTitle className="text-lg font-bold">
+                        <DialogTitle className="text-[16px] font-medium">
                             Cancelar agendamento?
                         </DialogTitle>
 
                         <DialogDescription className="pt-2 text-sm leading-6 text-neutral-400">
                             O agendamento de{" "}
-                            <span className="font-medium text-white">
-                                {appointment.customerName}
-                            </span>{" "}
+                            {appointment.customerName}
                             será cancelado e o cliente poderá
                             ser notificado pelo WhatsApp.
                         </DialogDescription>
                     </DialogHeader>
 
-                    <DialogFooter className="mt-4 gap-2">
+                    <DialogFooter className="gap-2">
                         <Button
                             type="button"
-                            variant="ghost"
+                            variant="default"
+                            disabled={cancelling}
                             onClick={() =>
                                 setCancelDialogOpen(false)
                             }
                             className="
-                                text-neutral-400
+                                text-white
                                 hover:bg-neutral-900
                                 hover:text-white
+                                font-medium
+                                text-[13px]
+                                p-5
                             "
                         >
                             Voltar
@@ -373,19 +391,29 @@ export function AppointmentCard({
 
                         <Button
                             type="button"
+                            disabled={cancelling}
                             onClick={handleCancel}
                             className="
                                 bg-red-500
-                                font-semibold
                                 text-white
                                 hover:bg-red-600
+                                font-medium
+                                text-[13px]
+                                p-5
                             "
                         >
-                            Cancelar agendamento
+                            {cancelling
+                                ? "Cancelando..."
+                                : "Cancelar agendamento"}
                         </Button>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
+            <AppointmentDetailsDialog 
+                appointment={appointment}
+                open={detailsDialogOpen}
+                onOpenChange={ setDetailsDialogOpen }
+            />
         </>
     );
 }

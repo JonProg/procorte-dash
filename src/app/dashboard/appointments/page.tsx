@@ -1,6 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import {
+    useState,
+} from "react";
 
 import {
     AppointmentsHeader,
@@ -16,89 +18,55 @@ import {
 } from "@/components/appointments/appointments-filters";
 
 import {
-    Appointment,
-} from "@/components/appointments/appointment-card";
-
-import {
     AppointmentList,
 } from "@/components/appointments/appointment-list";
 
-import { DashboardSidebar } from "@/components/dashboard/sidebar";
-import { NewAppointmentDialog } from "@/components/dashboard/new-appointment/new-appointment-dialog";
+import {
+    useAppointments,
+} from "@/components/appointments/use-appointments";
 
-const appointments: Appointment[] = [
-    {
-        id: "1",
-        customerName: "Dia de Vacinação",
-        customerPhone: "34534534543",
-        date: "11/09",
-        time: "15:45",
-        serviceName: "Corte + Barba",
-        duration: 45,
-        price: 45,
-        status: "COMPLETED",
-        paymentMethod: "Auto",
-    },
-    {
-        id: "2",
-        customerName: "Dia de Vacinação",
-        customerPhone: "34534534543",
-        date: "09/09",
-        time: "15:00",
-        serviceName: "Corte + Barba",
-        duration: 45,
-        price: 45,
-        status: "COMPLETED",
-        paymentMethod: "Auto",
-    },
-];
+import { DashboardSidebar } from "@/components/dashboard/sidebar";
+
+import {
+    NewAppointmentDialog,
+} from "@/components/dashboard/new-appointment/new-appointment-dialog";
 
 export default function AppointmentsPage() {
-    const [appointmentDialogOpen, setAppointmentDialogOpen] =
-        useState(false);
+    const [
+        appointmentDialogOpen,
+        setAppointmentDialogOpen,
+    ] = useState(false);
 
-    const [dateFilter, setDateFilter] =
-        useState<DateFilter>("all");
+    const [
+        dateFilter,
+        setDateFilter,
+    ] = useState<DateFilter>("all");
 
-    const [status, setStatus] =
-        useState("ALL");
+    const [
+        status,
+        setStatus,
+    ] = useState("ALL");
 
-    const [search, setSearch] =
-        useState("");
+    const [
+        search,
+        setSearch,
+    ] = useState("");
 
-    const filteredAppointments = useMemo(() => {
-        const term = search
-            .trim()
-            .toLowerCase();
-
-        return appointments.filter(
-            (appointment) => {
-                const matchesStatus =
-                    status === "ALL" ||
-                    appointment.status === status;
-
-                const matchesSearch =
-                    !term ||
-                    appointment.customerName
-                        .toLowerCase()
-                        .includes(term) ||
-                    appointment.serviceName
-                        .toLowerCase()
-                        .includes(term) ||
-                    appointment.customerPhone
-                        .includes(term);
-
-                return (
-                    matchesStatus &&
-                    matchesSearch
-                );
-            }
-        );
-    }, [search, status]);
+    const {
+        filteredAppointments,
+        stats,
+        loading,
+        handleCancel,
+    } = useAppointments({
+        dateFilter,
+        status,
+        search,
+    });
 
     return (
         <div className="min-h-screen bg-[#050505] text-white">
             <DashboardSidebar />
+
             <main className="md:ml-64">
                 <div
                     className="
@@ -113,19 +81,38 @@ export default function AppointmentsPage() {
                 >
                     <AppointmentsHeader
                         onNewAppointment={() =>
-                            setAppointmentDialogOpen(true)
+                            setAppointmentDialogOpen(
+                                true
+                            )
                         }
                     />
 
                     <NewAppointmentDialog
-                        open={appointmentDialogOpen}
-                        onOpenChange={setAppointmentDialogOpen}
+                        open={
+                            appointmentDialogOpen
+                        }
+                        onOpenChange={
+                            setAppointmentDialogOpen
+                        }
                     />
 
-                    <AppointmentsStats />
+                    <AppointmentsStats
+                        today={stats.today}
+                        confirmed={
+                            stats.confirmed
+                        }
+                        pending={
+                            stats.pending
+                        }
+                        cancelled={
+                            stats.cancelled
+                        }
+                    />
 
                     <AppointmentsFilters
-                        dateFilter={dateFilter}
+                        dateFilter={
+                            dateFilter
+                        }
                         onDateFilterChange={
                             setDateFilter
                         }
@@ -142,11 +129,20 @@ export default function AppointmentsPage() {
                         }
                     />
 
-                    <AppointmentList
-                        appointments={
-                            filteredAppointments
-                        }
-                    />
+                    {loading ? (
+                        <div className="rounded-2xl border border-neutral-900 bg-[#090909] px-6 py-12 text-center">
+                            <p className="text-sm text-neutral-400">
+                                Carregando agendamentos...
+                            </p>
+                        </div>
+                    ) : (
+                        <AppointmentList
+                            appointments={
+                                filteredAppointments
+                            }
+                            onCancel={handleCancel}
+                        />
+                    )}
                 </div>
             </main>
         </div>
