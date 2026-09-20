@@ -47,15 +47,14 @@ export function useServices() {
     const loadServices =
         useCallback(async () => {
         try {
-            const response =
-            await api.get<ApiService[]>(
+            const response =await api.get<ApiService[]>(
                 "/services",
             );
 
             setServices(
-            response.data.map(
-                normalizeService,
-            ),
+                response.data.map(
+                    normalizeService,
+                ),
             );
         } catch (error) {
             console.error(

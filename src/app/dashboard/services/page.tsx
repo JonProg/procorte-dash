@@ -33,6 +33,8 @@ import {
     useServices,
 } from "@/components/services/use-services";
 
+import { toast } from "sonner";
+
 export default function ServicesPage() {
     const {
         services,
@@ -100,20 +102,31 @@ export default function ServicesPage() {
         service: Service,
     ) {
         try {
-        await deleteService(
-            service.id,
-        );
+            await deleteService(
+                service.id,
+            );
 
-        setDeletingService(
-            null,
-        );
+            setDeletingService(null);
+
+            toast.success(
+                "Serviço excluído com sucesso.",
+                {
+                    description: `"${service.name}" foi removido da sua barbearia.`,
+                },
+            );
         } catch (error) {
-        console.error(
-            "Erro ao excluir serviço:",
-            error,
-        );
+            console.error(
+                "Erro ao excluir serviço:",
+                error,
+            );
 
-        throw error;
+            toast.error(
+                "Não foi possível excluir o serviço.",
+                {
+                    description:
+                        "Tente novamente em alguns instantes.",
+                },
+            );
         }
     }
 

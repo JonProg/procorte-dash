@@ -173,23 +173,23 @@ export function ServiceFormDialog({
         Number(durationMinutes);
 
         if (
-        !Number.isInteger(duration) ||
-        duration <= 0
-        ) {
-        setError(
-            "Informe uma duração válida.",
-        );
-        return;
+            !Number.isInteger(duration) ||
+            duration <= 0
+            ) {
+            setError(
+                "Informe uma duração válida.",
+            );
+            return;
         }
 
         const numericPrice =
         Number(price);
 
         if (
-        Number.isNaN(
-            numericPrice,
-        ) ||
-        numericPrice < 0
+            Number.isNaN(
+                numericPrice,
+            ) ||
+            numericPrice < 0
         ) {
         setError(
             "Informe um preço válido.",
@@ -198,14 +198,14 @@ export function ServiceFormDialog({
         }
 
         try {
-        setSaving(true);
+            setSaving(true);
 
-        const formData =
-            new FormData();
+            const formData =
+                new FormData();
 
-        formData.append(
-            "name",
-            name.trim(),
+            formData.append(
+                "name",
+                name.trim(),
         );
 
         formData.append(
@@ -244,322 +244,367 @@ export function ServiceFormDialog({
         }
     }
 
-    return (
-        <Dialog
+
+return (
+    <Dialog
         open={open}
         onOpenChange={onOpenChange}
-        >
+    >
         <DialogContent
             className="
-            max-h-[90vh]
-            w-[calc(100%-2rem)]
-            max-w-2xl
-            overflow-y-auto
-            border-neutral-800
-            bg-[#0b0b0b]
-            text-white
+                w-[calc(100vw-2rem)]
+                max-w-3xl
+                overflow-hidden
+                border-neutral-800
+                bg-[#0b0b0b]
+                p-0
+                text-white
             "
         >
-            <DialogHeader>
-            <DialogTitle className="text-xl">
-                {isEditing
-                ? "Editar serviço"
-                : "Novo serviço"}
-            </DialogTitle>
+            {/* Header */}
+            <DialogHeader className="border-b border-neutral-900 px-6 py-5">
+                <DialogTitle className="text-xl font-semibold text-white">
+                    {isEditing
+                        ? "Editar serviço"
+                        : "Novo serviço"}
+                </DialogTitle>
 
-            <DialogDescription className="text-neutral-500">
-                {isEditing
-                ? "Atualize as informações do serviço."
-                : "Cadastre um novo serviço para sua barbearia."}
-            </DialogDescription>
+                <DialogDescription className="text-sm text-neutral-500">
+                    {isEditing
+                        ? "Atualize as informações do serviço."
+                        : "Cadastre um novo serviço para sua barbearia."}
+                </DialogDescription>
             </DialogHeader>
 
-            <form
-            onSubmit={handleSubmit}
-            className="space-y-5 pt-2"
-            >
-
-            {/* Nome */}
-            <div>
-                <label
-                htmlFor="service-name"
-                className="mb-2 block text-[13px] font-normal text-white/50"
+            {/* Conteúdo com scroll */}
+            <div className="max-h-[calc(90vh-150px)] overflow-y-auto">
+                <form
+                    onSubmit={handleSubmit}
+                    className="space-y-6 px-6 py-6"
                 >
-                Nome
-                </label>
+                    {/* Nome */}
+                    <div className="space-y-2">
+                        <label
+                            htmlFor="service-name"
+                            className="block text-sm font-medium text-white/60"
+                        >
+                            Nome
+                        </label>
 
-                <Input
-                id="service-name"
-                value={name}
-                onChange={(event) =>
-                    setName(
-                    event.target.value,
-                    )
-                }
-                placeholder="Ex.: Corte Degradê"
-                className="
-                    h-11
-                    border-neutral-800
-                    bg-[#090909]
-                    text-white
-                "
-                maxLength={100}
-                />
-            </div>
+                        <Input
+                            id="service-name"
+                            value={name}
+                            onChange={(event) =>
+                                setName(
+                                    event.target.value,
+                                )
+                            }
+                            placeholder="Ex.: Corte Degradê"
+                            maxLength={100}
+                            className="
+                                h-11
+                                w-full
+                                border-neutral-800
+                                bg-[#090909]
+                                text-white
+                                placeholder:text-neutral-700
+                                focus-visible:border-emerald-500/50
+                                focus-visible:ring-emerald-500/10
+                            "
+                        />
+                    </div>
 
-            {/* Descrição */}
-            <div>
-                <label
-                htmlFor="service-description"
-                className="mb-2 block text-[13px] font-normal text-white/50"
-                >
-                Descrição
-                <span className="ml-1 text-[13px] font-normal text-white/50">
-                    (opcional)
-                </span>
-                </label>
+                    {/* Descrição */}
+                    <div className="space-y-2">
+                        <label
+                            htmlFor="service-description"
+                            className="block text-sm font-medium text-white/60"
+                        >
+                            Descrição
+                            <span className="ml-1 text-neutral-700">
+                                (opcional)
+                            </span>
+                        </label>
 
-                <Textarea
-                id="service-description"
-                value={description}
-                onChange={(event) =>
-                    setDescription(
-                    event.target.value,
-                    )
-                }
-                placeholder="Descreva brevemente o serviço..."
-                maxLength={500}
-                className="
-                    min-h-24
-                    resize-none
-                    border-neutral-800
-                    bg-[#090909]
-                    text-white
-                "
-                />
-
-                <p className="mt-1 text-right text-xs text-neutral-600">
-                {description.length}/500
-                </p>
-            </div>
-
-            {/* Duração + preço */}
-            <div className="grid grid-cols-2 gap-3">
-                <div>
-                <label
-                    htmlFor="service-duration"
-                    className="mb-2 block text-[13px] font-normal text-white/50"
-                >
-                    Duração (min)
-                </label>
-
-                <div className="relative">
-                    <Input
-                    id="service-duration"
-                    type="number"
-                    min="1"
-                    value={
-                        durationMinutes
-                    }
-                    onChange={(event) =>
-                        setDurationMinutes(
-                        event.target.value,
-                        )
-                    }
-                    className="
-                        h-11
-                        border-neutral-800
-                        bg-[#090909]
-                        pr-20
-                        text-white
-                    "
-                    />
-
-                    <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-neutral-600">
-                    minutos
-                    </span>
-                </div>
-                </div>
-
-                <div>
-                <label
-                    htmlFor="service-price"
-                    className="mb-2 block text-[13px] font-normal text-white/50"
-                >
-                    Preço (R$)
-                </label>
-
-                <Input
-                    id="service-price"
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={price}
-                    onChange={(event) =>
-                        setPrice(
-                            event.target.value,
-                        )
-                    }
-                    placeholder="35.00"
-                    className="
-                    h-11
-                    border-neutral-800
-                    bg-[#090909]
-                    text-white
-                    "
-                />
-                </div>
-            </div>
-
-            {/* Imagem */}
-            <div>
-                <label className="mb-2 block text-[13px] font-normal text-white/50">
-                Imagem
-                <span className="ml-1 text-[13px] font-normal text-white/50">
-                    (opcional)
-                </span>
-                </label>
-
-                {preview ? (
-                    <div
-                        className="
-                            relative
-                            aspect-video
-                            w-full
-                            overflow-hidden
-                            rounded-lg
-                            border
-                            border-neutral-800
-                            bg-black
-                        "
-                    >
-                        <Image
-                            src={preview}
-                            alt="Preview da imagem do serviço"
-                            fill
-                            unoptimized
-                            className="object-cover"
-                            sizes="(max-width: 640px) calc(100vw - 2rem), 576px"
+                        <Textarea
+                            id="service-description"
+                            value={description}
+                            onChange={(event) =>
+                                setDescription(
+                                    event.target.value,
+                                )
+                            }
+                            placeholder="Descreva brevemente o serviço..."
+                            maxLength={500}
+                            className="
+                                min-h-28
+                                w-full
+                                resize-none
+                                border-neutral-800
+                                bg-[#090909]
+                                text-white
+                                placeholder:text-neutral-700
+                                focus-visible:border-emerald-500/50
+                                focus-visible:ring-emerald-500/10
+                            "
                         />
 
-                        <button
+                        <div className="flex justify-end">
+                            <span className="text-xs text-neutral-700">
+                                {description.length}/500
+                            </span>
+                        </div>
+                    </div>
+
+                    {/* Duração + Preço */}
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div className="space-y-2">
+                            <label
+                                htmlFor="service-duration"
+                                className="block text-sm font-medium text-white/60"
+                            >
+                                Duração (min)
+                            </label>
+
+                            <div className="relative">
+                                <Input
+                                    id="service-duration"
+                                    type="number"
+                                    min="1"
+                                    value={
+                                        durationMinutes
+                                    }
+                                    onChange={(
+                                        event,
+                                    ) =>
+                                        setDurationMinutes(
+                                            event
+                                                .target
+                                                .value,
+                                        )
+                                    }
+                                    className="
+                                        h-11
+                                        w-full
+                                        border-neutral-800
+                                        bg-[#090909]
+                                        pr-20
+                                        text-white
+                                        focus-visible:border-emerald-500/50
+                                        focus-visible:ring-emerald-500/10
+                                    "
+                                />
+
+                                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-neutral-600">
+                                    minutos
+                                </span>
+                            </div>
+                        </div>
+
+                        <div className="space-y-2">
+                            <label
+                                htmlFor="service-price"
+                                className="block text-sm font-medium text-white/60"
+                            >
+                                Preço (R$)
+                            </label>
+
+                            <Input
+                                id="service-price"
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                value={price}
+                                onChange={(event) =>
+                                    setPrice(
+                                        event.target
+                                            .value,
+                                    )
+                                }
+                                placeholder="35.00"
+                                className="
+                                    h-11
+                                    w-full
+                                    border-neutral-800
+                                    bg-[#090909]
+                                    text-white
+                                    placeholder:text-neutral-700
+                                    focus-visible:border-emerald-500/50
+                                    focus-visible:ring-emerald-500/10
+                                "
+                            />
+                        </div>
+                    </div>
+
+                    {/* Imagem */}
+                    <div className="space-y-2">
+                        <label className="block text-sm font-medium text-white/60">
+                            Imagem
+                            <span className="ml-1 text-neutral-700">
+                                (opcional)
+                            </span>
+                        </label>
+
+                        {preview ? (
+                            <div
+                                className="
+                                    relative
+                                    aspect-video
+                                    w-full
+                                    overflow-hidden
+                                    rounded-2xl
+                                    border
+                                    border-neutral-800
+                                    bg-black
+                                "
+                            >
+                                <Image
+                                    src={preview}
+                                    alt="Preview da imagem do serviço"
+                                    fill
+                                    unoptimized
+                                    className="object-cover"
+                                    sizes="(max-width: 768px) calc(100vw - 3rem), 768px"
+                                />
+
+                                <div className="absolute inset-0 bg-linear-to-t from-black/20 to-transparent" />
+
+                                <button
+                                    type="button"
+                                    onClick={
+                                        removeImage
+                                    }
+                                    className="
+                                        absolute
+                                        right-3
+                                        top-3
+                                        z-10
+                                        flex
+                                        h-9
+                                        w-9
+                                        items-center
+                                        justify-center
+                                        rounded-xl
+                                        border
+                                        border-white/10
+                                        bg-black/70
+                                        text-white
+                                        shadow-lg
+                                        backdrop-blur
+                                        transition
+                                        hover:bg-black
+                                    "
+                                >
+                                    <X size={17} />
+                                </button>
+                            </div>
+                        ) : (
+                            <label
+                                className="
+                                    flex
+                                    aspect-video
+                                    w-full
+                                    cursor-pointer
+                                    flex-col
+                                    items-center
+                                    justify-center
+                                    rounded-2xl
+                                    border
+                                    border-dashed
+                                    border-neutral-800
+                                    bg-[#090909]
+                                    transition
+                                    hover:border-emerald-500/40
+                                    hover:bg-emerald-500/5
+                                "
+                            >
+                                <ImagePlus
+                                    size={30}
+                                    className="text-neutral-600"
+                                />
+
+                                <span className="mt-3 text-sm font-medium text-neutral-400">
+                                    Adicionar imagem
+                                </span>
+
+                                <span className="mt-1 text-xs text-neutral-600">
+                                    JPG, PNG ou WebP
+                                    {" • "}
+                                    máximo 4 MB
+                                </span>
+
+                                <input
+                                    type="file"
+                                    accept="image/jpeg,image/png,image/webp"
+                                    className="hidden"
+                                    onChange={
+                                        handleImageChange
+                                    }
+                                />
+                            </label>
+                        )}
+                    </div>
+
+                    {/* Erro */}
+                    {error && (
+                        <div className="rounded-xl border border-red-500/20 bg-red-500/5 px-4 py-3 text-sm text-red-400">
+                            {error}
+                        </div>
+                    )}
+
+                    {/* Botões */}
+                    <div className="flex flex-col gap-3 border-t border-neutral-900 pt-5 sm:flex-row sm:justify-end">
+                        <Button
                             type="button"
-                            onClick={removeImage}
+                            variant="ghost"
+                            disabled={saving}
+                            onClick={() =>
+                                onOpenChange(
+                                    false,
+                                )
+                            }
                             className="
-                                absolute
-                                right-3
-                                top-3
-                                z-10
-                                flex
-                                h-9
-                                w-9
-                                items-center
-                                justify-center
+                                h-11
                                 rounded-xl
-                                bg-black/80
-                                text-white
-                                transition
-                                hover:bg-black
+                                border
+                                border-neutral-800
+                                px-6
+                                text-sm
+                                font-medium
+                                text-neutral-400
+                                hover:bg-neutral-900
+                                hover:text-white
+                                sm:w-auto
                             "
                         >
-                            <X size={17} />
-                        </button>
+                            Cancelar
+                        </Button>
+
+                        <Button
+                            type="submit"
+                            disabled={saving}
+                            className="
+                                h-11
+                                rounded-xl
+                                bg-emerald-500
+                                px-7
+                                text-sm
+                                font-semibold
+                                text-black
+                                hover:bg-emerald-400
+                                sm:w-auto
+                            "
+                        >
+                            {saving
+                                ? "Salvando..."
+                                : isEditing
+                                  ? "Salvar alterações"
+                                  : "Criar serviço"}
+                        </Button>
                     </div>
-                ) : (
-                    <label
-                        className="
-                            flex
-                            aspect-video
-                            w-full
-                            cursor-pointer
-                            flex-col
-                            items-center
-                            justify-center
-                            rounded-2xl
-                            border
-                            border-dashed
-                            border-neutral-800
-                            bg-[#090909]
-                            transition
-                            hover:border-emerald-500/40
-                            hover:bg-emerald-500/5
-                        "
-                    >
-                        <ImagePlus
-                            size={30}
-                            className="text-neutral-600"
-                        />
-
-                        <span className="mt-3 text-sm font-medium text-neutral-400">
-                            Adicionar imagem
-                        </span>
-
-                        <span className="mt-1 text-xs text-neutral-600">
-                            JPG, PNG ou WebP • máximo 4 MB
-                        </span>
-
-                        <input
-                            type="file"
-                            accept="image/jpeg,image/png,image/webp"
-                            className="hidden"
-                            onChange={handleImageChange}
-                        />
-                    </label>
-                )}
+                </form>
             </div>
-
-            {error && (
-                <div className="rounded-xl border border-red-500/20 bg-red-500/5 px-3 py-2 text-sm text-red-400">
-                {error}
-                </div>
-            )}
-
-            <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-between min-w-10">
-                <Button
-                type="button"
-                variant="ghost"
-                disabled={saving}
-                onClick={() =>
-                    onOpenChange(false)
-                }
-                className="
-                    text-neutral-400
-                    rounded-2xl
-                    border
-                    border-neutral-800
-                    hover:bg-neutral-900
-                    hover:text-white
-                    text-[13px]
-                    px-14
-                    py-5
-                "
-                >
-                Cancelar
-                </Button>
-
-                <Button
-                type="submit"
-                disabled={saving}
-                className="
-                    text-[13px]
-                    bg-emerald-500
-                    font-medium
-                    text-black
-                    hover:bg-emerald-400
-                    rounded-2xl
-                    px-15
-                    py-5
-                "
-                >
-                {saving
-                    ? "Salvando..."
-                    : isEditing
-                    ? "Salvar alterações"
-                    : "Criar"}
-                </Button>
-            </div>
-            </form>
         </DialogContent>
-        </Dialog>
-    );
+    </Dialog>
+);
 }
