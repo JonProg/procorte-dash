@@ -1,0 +1,308 @@
+"use client";
+
+import {
+    Clock3,
+} from "lucide-react";
+
+import type {
+    PublicBarbershop,
+} from "@/types/public";
+
+interface BarbershopHeaderProps {
+    barbershop: PublicBarbershop;
+}
+
+function getInitials(name: string) {
+    const parts = name
+        .trim()
+        .split(/\s+/);
+
+    if (parts.length === 1) {
+        return parts[0]
+            .slice(0, 2)
+            .toUpperCase();
+    }
+
+    return (
+        parts[0][0] +
+        parts[parts.length - 1][0]
+    ).toUpperCase();
+}
+
+function getCurrentDay(
+    timezone: string,
+) {
+    const weekday =
+        new Intl.DateTimeFormat(
+            "en-US",
+            {
+                timeZone: timezone,
+                weekday: "short",
+            },
+        ).format(new Date());
+
+    const days: Record<
+        string,
+        number
+    > = {
+        Sun: 0,
+        Mon: 1,
+        Tue: 2,
+        Wed: 3,
+        Thu: 4,
+        Fri: 5,
+        Sat: 6,
+    };
+
+    return days[weekday];
+}
+
+function getCurrentMinutes(
+    timezone: string,
+) {
+    const value =
+        new Intl.DateTimeFormat(
+            "en-US",
+            {
+                timeZone: timezone,
+                hour: "2-digit",
+                minute: "2-digit",
+                hour12: false,
+            },
+        ).format(new Date());
+
+    const [hour, minute] =
+        value
+            .split(":")
+            .map(Number);
+
+    return hour * 60 + minute;
+}
+
+function timeToMinutes(
+    value: string,
+) {
+    const [hour, minute] =
+        value
+            .split(":")
+            .map(Number);
+
+    return hour * 60 + minute;
+}
+
+function isBarbershopOpen(
+    barbershop: PublicBarbershop,
+) {
+    const day =
+        getCurrentDay(
+            barbershop.timezone,
+        );
+
+    const workingDay =
+        barbershop.workingDays.find(
+            (item) =>
+                item.dayOfWeek ===
+                    day &&
+                item.active,
+        );
+
+    if (!workingDay) {
+        return false;
+    }
+
+    const now =
+        getCurrentMinutes(
+            barbershop.timezone,
+        );
+
+    const opening =
+        timeToMinutes(
+            workingDay.openingTime,
+        );
+
+    const closing =
+        timeToMinutes(
+            workingDay.closingTime,
+        );
+
+    if (
+        now < opening ||
+        now >= closing
+    ) {
+        return false;
+    }
+
+    if (
+        barbershop.breakStart &&
+        barbershop.breakEnd
+    ) {
+        const breakStart =
+            timeToMinutes(
+                barbershop.breakStart,
+            );
+
+        const breakEnd =
+            timeToMinutes(
+                barbershop.breakEnd,
+            );
+
+        if (
+            now >= breakStart &&
+            now < breakEnd
+        ) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+export function BarbershopHeader({
+    barbershop,
+}: BarbershopHeaderProps) {
+    const open =
+        isBarbershopOpen(
+            barbershop,
+        );
+
+    return (
+        <section className="relative overflow-hidden">
+            {/* Background */}
+            <div
+                className="
+                    absolute
+                    inset-x-0
+                    top-0
+                    h-72
+                    bg-linear-to-b
+                    from-emerald-950/70
+                    via-emerald-950/10
+                    to-transparent
+                    blur-2xl
+                "
+            />
+
+            <div className="relative mx-auto flex max-w-4xl flex-col items-center px-4 pb-8 pt-10 text-center sm:pt-14">
+                {/* Avatar */}
+                <div
+                    className="
+                        flex
+                        h-28
+                        w-28
+                        items-center
+                        justify-center
+                        rounded-full
+                        border-2
+                        border-emerald-500
+                        bg-[#111820]
+                        text-2xl
+                        font-bold
+                        text-white
+                        shadow-[0_0_40px_rgba(16,185,129,0.18)]
+                        sm:h-32
+                        sm:w-32
+                    "
+                >
+                    {getInitials(
+                        barbershop.name,
+                    )}
+                </div>
+
+                <h1 className="mt-5 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                    {barbershop.name}
+                </h1>
+
+                {/* Status */}
+                <div
+                    className={`
+                        mt-4
+                        inline-flex
+                        items-center
+                        gap-2
+                        rounded-full
+                        px-4
+                        py-2
+                        text-xs
+                        font-semibold
+                        ${
+                            open
+                                ? "bg-emerald-500 text-black"
+                                : "bg-red-500 text-white"
+                        }
+                    `}
+                >
+                    <span
+                        className={`
+                            h-1.5
+                            w-1.5
+                            rounded-full
+                            ${
+                                open
+                                    ? "bg-black"
+                                    : "bg-white"
+                            }
+                        `}
+                    />
+
+                    {open
+                        ? "ABERTO"
+                        : "FECHADO"}
+                </div>
+
+                {/* Horários */}
+                <div className="mt-6 flex max-w-full items-center gap-2 overflow-hidden rounded-full border border-neutral-900 bg-[#090909]/90 px-4 py-2.5 text-xs text-neutral-500 backdrop-blur">
+                    <Clock3
+                        size={14}
+                        className="shrink-0 text-emerald-500"
+                    />
+
+                    <span className="truncate">
+                        {barbershop.workingDays
+                            .filter(
+                                (
+                                    day,
+                                ) =>
+                                    day.active,
+                            )
+                            .sort(
+                                (
+                                    a,
+                                    b,
+                                ) =>
+                                    a.dayOfWeek -
+                                    b.dayOfWeek,
+                            )
+                            .map(
+                                (
+                                    day,
+                                ) =>
+                                    `${getDayShort(
+                                        day.dayOfWeek,
+                                    )}: ${day.openingTime}-${day.closingTime}`,
+                            )
+                            .join(" • ")}
+                    </span>
+                </div>
+            </div>
+        </section>
+    );
+}
+
+function getDayShort(
+    dayOfWeek: number,
+) {
+    const days = [
+        "Dom",
+        "Seg",
+        "Ter",
+        "Qua",
+        "Qui",
+        "Sex",
+        "Sáb",
+    ];
+
+    return (
+        days[dayOfWeek] ??
+        ""
+    );
+}

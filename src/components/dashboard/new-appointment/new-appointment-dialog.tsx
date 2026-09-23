@@ -235,23 +235,23 @@ export function NewAppointmentDialog({
         currentWeekStart.getMonth() ===
         weekEnd.getMonth()
             ? currentWeekStart.toLocaleDateString(
-                  "pt-BR",
-                  {
-                      month: "long",
-                      year: "numeric",
-                  }
-              )
-            : `${currentWeekStart.toLocaleDateString(
-                  "pt-BR",
-                  {
-                      month: "long",
-                  }
-              )} / ${weekEnd.toLocaleDateString(
-                  "pt-BR",
-                  {
-                      month: "long",
-                  }
-              )}`;
+                "pt-BR",
+                {
+                    month: "long",
+                    year: "numeric",
+                }
+            )
+        : `${currentWeekStart.toLocaleDateString(
+                "pt-BR",
+                {
+                    month: "long",
+                }
+            )} / ${weekEnd.toLocaleDateString(
+                "pt-BR",
+                {
+                    month: "long",
+                }
+            )}`;
 
     /* ---------------------------------------------
      * Cliente
