@@ -7,10 +7,13 @@ import {
     useState,
 } from "react";
 
+import { toast } from "sonner";
+
 import { api } from "@/lib/api";
 
-import {
+import type {
     Appointment,
+    AppointmentStatus,
 } from "./appointment-types";
 
 import {
@@ -132,9 +135,17 @@ export function useAppointments({
         setLoading,
     ] = useState(true);
 
+    /*
+     * -------------------------------------------------
+     * Carregar agendamentos
+     * -------------------------------------------------
+     */
+
     const loadAppointments =
         useCallback(async () => {
             try {
+                setLoading(true);
+
                 const response =
                     await api.get<
                         ApiAppointment[]
@@ -168,6 +179,12 @@ export function useAppointments({
             }
         }, []);
 
+    /*
+     * -------------------------------------------------
+     * Polling
+     * -------------------------------------------------
+     */
+
     useEffect(() => {
         const initialLoad =
             window.setTimeout(() => {
@@ -189,6 +206,12 @@ export function useAppointments({
             );
         };
     }, [loadAppointments]);
+
+    /*
+     * -------------------------------------------------
+     * Filtros
+     * -------------------------------------------------
+     */
 
     const filteredAppointments =
         useMemo(() => {
@@ -292,6 +315,12 @@ export function useAppointments({
             status,
         ]);
 
+    /*
+     * -------------------------------------------------
+     * Estatísticas
+     * -------------------------------------------------
+     */
+
     const todayKey =
         getTodayKey();
 
@@ -350,43 +379,101 @@ export function useAppointments({
         todayKey,
     ]);
 
-    const handleCancel =
+    /*
+     * -------------------------------------------------
+     * Alterar status
+     * -------------------------------------------------
+     */
+
+    const handleStatusChange =
         useCallback(
             async (
-                appointment: Appointment
+                appointmentId: string,
+                newStatus: AppointmentStatus
             ) => {
                 try {
                     await api.patch(
-                        `/appointments/${appointment.id}/status`,
+                        `/appointments/${appointmentId}/status`,
                         {
-                            status: "CANCELLED",
+                            status: newStatus,
                         }
                     );
 
                     setAppointments(
                         (current) =>
                             current.map(
-                                (item) =>
-                                    item.id ===
-                                    appointment.id
+                                (appointment) =>
+                                    appointment.id ===
+                                    appointmentId
                                         ? {
-                                            ...item,
+                                            ...appointment,
                                             status:
-                                                "CANCELLED",
+                                                newStatus,
                                         }
-                                    : item
+                                        : appointment
                             )
+                    );
+
+                    const messages: Record<
+                        AppointmentStatus,
+                        string
+                    > = {
+                        PENDING:
+                            "Agendamento voltou para pendente.",
+                        CONFIRMED:
+                            "Agendamento confirmado com sucesso.",
+                        CANCELLED:
+                            "Agendamento cancelado com sucesso.",
+                        COMPLETED:
+                            "Agendamento marcado como concluído.",
+                    };
+
+                    toast.success(
+                        "Status atualizado",
+                        {
+                            description:
+                                messages[
+                                    newStatus
+                                ],
+                        }
                     );
                 } catch (error) {
                     console.error(
-                        "Erro ao cancelar agendamento:",
+                        "Erro ao atualizar status do agendamento:",
                         error
+                    );
+
+                    toast.error(
+                        "Não foi possível atualizar o status.",
+                        {
+                            description:
+                                "Tente novamente.",
+                        }
                     );
 
                     throw error;
                 }
             },
             []
+        );
+
+    /*
+     * -------------------------------------------------
+     * Cancelar
+     * -------------------------------------------------
+     */
+
+    const handleCancel =
+        useCallback(
+            async (
+                appointment: Appointment
+            ) => {
+                await handleStatusChange(
+                    appointment.id,
+                    "CANCELLED"
+                );
+            },
+            [handleStatusChange]
         );
 
     return {
@@ -396,5 +483,6 @@ export function useAppointments({
         loading,
         reload: loadAppointments,
         handleCancel,
+        handleStatusChange,
     };
 }

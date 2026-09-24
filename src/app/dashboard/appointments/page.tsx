@@ -53,6 +53,7 @@ export default function AppointmentsPage() {
         stats,
         loading,
         handleCancel,
+        handleStatusChange,
     } = useAppointments({
         dateFilter,
         status,
@@ -106,7 +107,12 @@ export default function AppointmentsPage() {
                     appointments={
                         filteredAppointments
                     }
-                    onCancel={handleCancel}
+                    onCancel={
+                        handleCancel
+                    }
+                    onStatusChange={
+                        handleStatusChange
+                    }
                 />
             )}
         </div>

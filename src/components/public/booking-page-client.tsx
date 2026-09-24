@@ -263,13 +263,13 @@ export function BookingPageClient({
                 <div className="space-y-6">
                 <BookingServiceSelector
                     services={
-                    barbershop.services
+                        barbershop.services
                     }
                     selectedServiceIds={
-                    selectedServiceIds
+                        selectedServiceIds
                     }
                     onChange={
-                    handleServicesChange
+                        handleServicesChange
                     }
                 />
 

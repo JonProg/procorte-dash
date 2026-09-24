@@ -29,11 +29,19 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { AppointmentDetailsDialog } from "./appointment-details-dialog";
-import type { Appointment } from "./appointment-types";
+import type { Appointment, AppointmentStatus } from "./appointment-types";
 
 interface AppointmentCardProps {
     appointment: Appointment;
-    onCancel?: (appointment: Appointment) => void | Promise<void>;
+
+    onCancel?: (
+        appointment: Appointment
+    ) => void | Promise<void>;
+
+    onStatusChange?: (
+        appointmentId: string,
+        status: AppointmentStatus
+    ) => void | Promise<void>;
 }
 
 const statusConfig = {
@@ -81,6 +89,7 @@ function getPaymentMethodLabel(paymentMethod?: string) {
 export function AppointmentCard({
     appointment,
     onCancel,
+    onStatusChange,
 }: AppointmentCardProps) {
     const [cancelDialogOpen, setCancelDialogOpen] =
         useState(false);
@@ -413,6 +422,7 @@ export function AppointmentCard({
                 appointment={appointment}
                 open={detailsDialogOpen}
                 onOpenChange={ setDetailsDialogOpen }
+                onStatusChange={onStatusChange}
             />
         </>
     );

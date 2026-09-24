@@ -112,7 +112,7 @@ export function BookingServiceSelector({
                                     ${
                                         selected
                                             ? "border-emerald-500 bg-emerald-500/5"
-                                            : "border-neutral-900 bg-[#090909] hover:border-neutral-800"
+                                            : "border-neutral-900 bg-[#090909] hover:border-neutral-800 hover:cursor-pointer"
                                     }
                                 `}
                             >
@@ -128,6 +128,8 @@ export function BookingServiceSelector({
                                 >
                                     {service.imageUrl ? (
                                         <Image
+                                            width={23}
+                                            height={23}
                                             src={service.imageUrl}
                                             alt={service.name}
                                             className="h-full w-full object-cover"

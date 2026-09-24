@@ -26,6 +26,8 @@ import { AppointmentServicesStep } from "./appointment-services-step";
 import { AppointmentScheduleStep } from "./appointment-schedule-step";
 
 import { services } from "./appointment-types";
+import { AppointmentStatus } from "@/components/appointments/appointment-types";
+import { AppointmentStatusSelect } from "@/components/appointments/appointment-status-select";
 
 interface NewAppointmentDialogProps {
     open: boolean;
@@ -107,6 +109,8 @@ export function NewAppointmentDialog({
 
     const [selectedServices, setSelectedServices] =
         useState<string[]>([]);
+    
+    const [status, setStatus] = useState<AppointmentStatus>("PENDING");
 
     /* ---------------------------------------------
      * Horário
@@ -133,6 +137,7 @@ export function NewAppointmentDialog({
                 setWhatsapp("");
 
                 setSelectedServices([]);
+                setStatus("PENDING");
 
                 setDate("");
                 setTime("");
@@ -363,6 +368,7 @@ export function NewAppointmentDialog({
                 selectedServices,
             date,
             time,
+            status,
         };
 
         console.log(
@@ -453,54 +459,45 @@ export function NewAppointmentDialog({
 
                     {/* STEP 3 */}
                     {step === 3 && (
-                        <AppointmentScheduleStep
+                        <><AppointmentScheduleStep
                             date={date}
                             time={time}
-                            weekDays={
-                                weekDays
-                            }
-                            monthLabel={
-                                monthLabel
-                            }
-                            weekLabel={
-                                weekLabel
-                            }
-                            todayKey={
-                                todayKey
-                            }
-                            weekOffset={
-                                weekOffset
-                            }
-                            customerName={
-                                customerName
-                            }
-                            selectedServiceData={
-                                selectedServiceData
-                            }
-                            formattedDuration={
-                                formattedDuration
-                            }
-                            onDateChange={
-                                handleDateChange
-                            }
-                            onTimeChange={
-                                setTime
-                            }
-                            onPreviousWeek={() =>
-                                setWeekOffset(
-                                    (current) =>
-                                        current -
-                                        1
-                                )
-                            }
-                            onNextWeek={() =>
-                                setWeekOffset(
-                                    (current) =>
-                                        current +
-                                        1
-                                )
-                            }
-                        />
+                            weekDays={weekDays}
+                            monthLabel={monthLabel}
+                            weekLabel={weekLabel}
+                            todayKey={todayKey}
+                            weekOffset={weekOffset}
+                            customerName={customerName}
+                            selectedServiceData={selectedServiceData}
+                            formattedDuration={formattedDuration}
+                            onDateChange={handleDateChange}
+                            onTimeChange={setTime}
+                            onPreviousWeek={() => setWeekOffset(
+                                (current) => current -
+                                    1
+                            )}
+                            onNextWeek={() => setWeekOffset(
+                                (current) => current +
+                                    1
+                            )} />
+                            <div className="mt-4 rounded-xl border border-neutral-800 bg-[#0d0d0d] p-4">
+                                <div className="mb-3">
+                                    <p className="text-sm font-medium text-white">
+                                    Status do agendamento
+                                    </p>
+
+                                    <p className="mt-1 text-xs text-neutral-500">
+                                    Escolha como este agendamento deve começar.
+                                    </p>
+                                </div>
+
+                                <AppointmentStatusSelect
+                                    value={status}
+                                    onChange={setStatus}
+                                />
+                            </div>
+                            </>
+                        
                     )}
                 </div>
 
