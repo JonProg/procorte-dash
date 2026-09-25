@@ -12,7 +12,6 @@ import { WelcomeCard } from "@/components/dashboard/welcome-card";
 import { MetricCards } from "@/components/dashboard/metric-cards";
 import { UpcomingAppointments } from "@/components/dashboard/upcoming-appointments";
 import { QuickActions } from "@/components/dashboard/quick-actions";
-import { MobileBottomNav } from "@/components/dashboard/mobile-bottom-nav";
 import { NewAppointmentDialog } from "@/components/dashboard/new-appointment/new-appointment-dialog";
 
 interface BarbershopProfile {
@@ -103,9 +102,11 @@ export default function HomePage() {
     return (
         <>
         <div className="space-y-6">
-            <DashboardHeader
-            publicUrl={publicUrl}
-            />
+            <div className="hidden md:block">
+                <DashboardHeader
+                    publicUrl={publicUrl}
+                />
+            </div>
 
             <div className="space-y-4">
             <WelcomeCard
@@ -127,19 +128,13 @@ export default function HomePage() {
             </section>
 
             <section>
-            <UpcomingAppointments />
+                <UpcomingAppointments />
             </section>
 
             <section>
-            <MetricCards />
+                <MetricCards />
             </section>
         </div>
-
-        <MobileBottomNav
-            onNewAppointment={() =>
-            setAppointmentDialogOpen(true)
-            }
-        />
 
         <NewAppointmentDialog
             open={appointmentDialogOpen}

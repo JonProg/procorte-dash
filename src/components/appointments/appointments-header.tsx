@@ -10,6 +10,7 @@ interface AppointmentsHeaderProps {
 export function AppointmentsHeader({
     onNewAppointment,
 }: AppointmentsHeaderProps) {
+
     return (
         <header className="flex flex-col gap-4 border-b border-neutral-900 pb-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">

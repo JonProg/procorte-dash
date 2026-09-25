@@ -11,18 +11,19 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import {
+    useDashboardMenu,
+} from "@/providers/dashboard-menu-context";
 
 interface DashboardHeaderProps {
-    onMenuClick?: () => void;
-    onNewAppointment?: () => void;
     publicUrl: string;
 }
 
 export function DashboardHeader({
-    onMenuClick,
     publicUrl,
 }: DashboardHeaderProps) {
     const [copying, setCopying] = useState(false);
+    const { openMobileMenu } = useDashboardMenu();
 
     async function handleCopyLink() {
         try {
@@ -51,7 +52,7 @@ export function DashboardHeader({
             <Button
                 variant="outline"
                 size="icon"
-                onClick={onMenuClick}
+                onClick={openMobileMenu}
                 className="h-11 w-11 rounded-2xl border-neutral-800 bg-neutral-950"
             >
                 <Menu size={20} />
