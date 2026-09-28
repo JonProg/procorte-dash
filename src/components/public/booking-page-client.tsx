@@ -3,6 +3,7 @@
 import {
     ArrowLeft,
     ArrowRight,
+    Loader2,
 } from "lucide-react";
 
 import {
@@ -101,6 +102,9 @@ export function BookingPageClient({
         null,
     );
 
+    const [isContinuing, setIsContinuing] =
+        useState(false);
+
     const {
         availability,
         loading,
@@ -182,36 +186,39 @@ export function BookingPageClient({
         setBookingStage("services");
     }
 
+
     function handleContinue() {
         if (
-        !selectedDate ||
-        !selectedTime ||
-        selectedServiceIds.length ===
-            0
+            !selectedDate ||
+            !selectedTime ||
+            selectedServiceIds.length === 0 ||
+            isContinuing
         ) {
-        return;
+            return;
         }
 
+        setIsContinuing(true);
+
         const params =
-        new URLSearchParams();
+            new URLSearchParams();
 
         params.set(
-        "serviceIds",
-        selectedServiceIds.join(","),
+            "serviceIds",
+            selectedServiceIds.join(","),
         );
 
         params.set(
-        "date",
-        selectedDate,
+            "date",
+            selectedDate,
         );
 
         params.set(
-        "time",
-        selectedTime,
+            "time",
+            selectedTime,
         );
 
         router.push(
-        `/${barbershop.slug}/agendar/confirmacao?${params.toString()}`,
+            `/${barbershop.slug}/agendar/confirmacao?${params.toString()}`,
         );
     }
 
@@ -418,12 +425,8 @@ export function BookingPageClient({
                 <div className="rounded-2xl border border-neutral-900 bg-[#090909] p-5 lg:hidden">
                     <button
                     type="button"
-                    onClick={
-                        handleContinue
-                    }
-                    disabled={
-                        !canContinue
-                    }
+                    onClick={handleContinue}
+                    disabled={!canContinue || isContinuing}
                     className="
                         inline-flex
                         h-12
@@ -443,9 +446,20 @@ export function BookingPageClient({
                         disabled:opacity-40
                     "
                     >
-                    Revisar agendamento
-
-                    <ArrowRight size={18} />
+                        {isContinuing ? (
+                            <>
+                                <Loader2
+                                    size={18}
+                                    className="animate-spin"
+                                />
+                                Carregando...
+                            </>
+                        ) : (
+                            <>
+                                Revisar agendamento
+                                <ArrowRight size={18} />
+                            </>
+                        )}
                     </button>
                 </div>
                 </div>

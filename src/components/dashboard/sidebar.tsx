@@ -9,7 +9,7 @@ import {
     LayoutDashboard,
     LogOut,
     Scissors,
-    Settings,
+    //Settings,
     Users,
     Wallet,
     X,
@@ -54,11 +54,6 @@ export function DashboardSidebar() {
             href: "/dashboard/finance",
             icon: <Wallet size={17} />,
             label: "Financeiro",
-        },
-        {
-            href: "/dashboard/settings",
-            icon: <Settings size={17} />,
-            label: "Configurações",
         },
     ];
 

@@ -179,6 +179,44 @@ export function useAppointments({
             }
         }, []);
 
+    const handleDelete =
+    useCallback(
+        async (
+            appointment: Appointment,
+        ) => {
+            try {
+                await api.delete(
+                    `/appointments/${appointment.id}`,
+                );
+
+                setAppointments(
+                    (current) =>
+                        current.filter(
+                            (item) =>
+                                item.id !==
+                                appointment.id,
+                        ),
+                );
+
+                toast.success(
+                    "Agendamento excluído",
+                );
+            } catch (error) {
+                console.error(
+                    "Erro ao excluir agendamento:",
+                    error,
+                );
+
+                toast.error(
+                    "Não foi possível excluir o agendamento.",
+                );
+
+                throw error;
+            }
+        },
+        [],
+    );
+
     /*
      * -------------------------------------------------
      * Polling
@@ -484,5 +522,6 @@ export function useAppointments({
         reload: loadAppointments,
         handleCancel,
         handleStatusChange,
+        handleDelete,
     };
 }

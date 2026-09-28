@@ -21,7 +21,7 @@ interface PublicBarbershopPageProps {
     params: Promise<{
         slug: string;
     }>;
-}
+    }
 
 function formatWorkingHours(
     workingDays: PublicBarbershop["workingDays"],
@@ -34,16 +34,40 @@ function formatWorkingHours(
         return "Horários não informados";
     }
 
-    return activeDays
-        .map(
-        (day) =>
-            `${day.openingTime}-${day.closingTime}`,
-        )
-        .filter(
-        (value, index, array) =>
-            array.indexOf(value) === index,
-        )
-        .join(" • ");
+    const grouped =
+        activeDays.reduce<
+        Record<string, number[]>
+        >((groups, day) => {
+        const key = `${day.openingTime}-${day.closingTime}`;
+
+        if (!groups[key]) {
+            groups[key] = [];
+        }
+
+        groups[key].push(day.dayOfWeek);
+
+        return groups;
+        }, {});
+
+    const dayNames = [
+        "Dom",
+        "Seg",
+        "Ter",
+        "Qua",
+        "Qui",
+        "Sex",
+        "Sáb",
+    ];
+
+    return Object.entries(grouped)
+        .map(([time, days]) => {
+        const labels = days
+            .sort((a, b) => a - b)
+            .map((day) => dayNames[day]);
+
+        return `${labels.join(" • ")} ${time}`;
+        })
+        .join("  |  ");
 }
 
 export default async function PublicBarbershopPage({
@@ -74,19 +98,18 @@ export default async function PublicBarbershopPage({
         );
 
     return (
-        <div className="min-h-screen bg-black text-white">
+        <div className="min-h-screen overflow-x-hidden bg-black text-white">
         <BarbershopHeader
             barbershop={barbershop}
         />
 
-        <main className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
-
-            {/* Informações principais */}
-            <section className="mt-5">
+        <main className="mx-auto w-full max-w-7xl px-4 pb-16 sm:px-6 sm:pb-20 lg:px-8">
+            {/* Informações */}
+            <section className="mt-4 sm:mt-6">
             <div className="grid gap-3 sm:grid-cols-2">
                 {/* Localização */}
-                <div className="rounded-2xl border border-neutral-900 bg-[#090909] px-5 py-4">
-                <div className="flex items-center gap-4">
+                <div className="rounded-2xl border border-neutral-900 bg-[#090909] p-4 sm:p-5">
+                <div className="flex items-start gap-3 sm:items-center sm:gap-4">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400">
                     <MapPin size={19} />
                     </div>
@@ -96,7 +119,7 @@ export default async function PublicBarbershopPage({
                         Localização
                     </p>
 
-                    <p className="mt-1 truncate text-sm font-medium text-white">
+                    <p className="mt-1 wrap-break-word text-sm font-medium leading-5 text-white">
                         {barbershop.address ??
                         "Endereço não informado"}
                     </p>
@@ -104,9 +127,9 @@ export default async function PublicBarbershopPage({
                 </div>
                 </div>
 
-                {/* Horários */}
-                <div className="rounded-2xl border border-neutral-900 bg-[#090909] px-5 py-4">
-                <div className="flex items-center gap-4">
+                {/* Horário */}
+                <div className="rounded-2xl border border-neutral-900 bg-[#090909] p-4 sm:p-5">
+                <div className="flex items-start gap-3 sm:items-center sm:gap-4">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400">
                     <Clock3 size={19} />
                     </div>
@@ -116,7 +139,7 @@ export default async function PublicBarbershopPage({
                         Horário
                     </p>
 
-                    <p className="mt-1 truncate text-sm font-medium text-white">
+                    <p className="mt-1 wrap-break-word text-sm font-medium leading-5 text-white">
                         {workingHours}
                     </p>
                     </div>
@@ -126,19 +149,19 @@ export default async function PublicBarbershopPage({
             </section>
 
             {/* Serviços */}
-            <section className="mt-14">
-            <div className="mb-7">
-                <p className="mb-2 text-xs font-medium uppercase tracking-[0.16em] text-emerald-400">
+            <section className="mt-10 sm:mt-14">
+            <div className="mb-6 sm:mb-8">
+                <p className="mb-2 text-[11px] font-medium uppercase tracking-[0.16em] text-emerald-400">
                 Nossos serviços
                 </p>
 
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-                <div>
+                <div className="min-w-0">
                     <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
                     Escolha seu serviço
                     </h2>
 
-                    <p className="mt-1 text-sm text-neutral-500">
+                    <p className="mt-1 max-w-xl text-sm leading-5 text-neutral-500">
                     Selecione um serviço e encontre um horário disponível.
                     </p>
                 </div>
@@ -160,7 +183,7 @@ export default async function PublicBarbershopPage({
         </main>
 
         <footer className="border-t border-neutral-900">
-            <div className="mx-auto max-w-7xl px-4 py-10 text-center sm:px-6 lg:px-8">
+            <div className="mx-auto max-w-7xl px-4 py-8 text-center sm:px-6 sm:py-10 lg:px-8">
             <p className="text-xs text-neutral-600">
                 Quer um sistema como este para sua barbearia?
             </p>
@@ -172,7 +195,7 @@ export default async function PublicBarbershopPage({
                 Conheça o MeuCorte
             </button>
 
-            <p className="mt-5 text-[11px] text-neutral-700">
+            <p className="mt-4 text-[11px] leading-5 text-neutral-700">
                 Powered by MeuCorte
                 {" • "}
                 Sistema de Agendamento

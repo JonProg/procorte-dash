@@ -62,12 +62,12 @@ export default async function BookingPage({
         0
             ? initialServiceIds
             : barbershop.services[0]
-                  ? [
-                        barbershop
-                            .services[0]
-                            .id,
-                    ]
-                  : [];
+                    ? [
+                            barbershop
+                                .services[0]
+                                .id,
+                        ]
+                    : [];
 
     return (
         <BookingPageClient
