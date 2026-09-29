@@ -15,7 +15,6 @@ import {
     Dialog,
     DialogContent,
     DialogDescription,
-    DialogFooter,
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
@@ -215,13 +214,13 @@ export function NewCustomerDialog({
                     </div>
                 </DialogHeader>
 
-                <div className="space-y-5 px-6 py-6">
-                    <div className="space-y-2">
+                <div className="space-y-5 px-6 py-5 sm:px-8">
+                    <div className="flex flex-col space-y-2 gap-1">
                         <label
                             htmlFor="customer-name"
-                            className="text-sm font-medium text-white"
+                            className="text-sm font-normal text-[13px] text-white"
                         >
-                            Nome
+                            Nome Completo *
                         </label>
 
                         <input
@@ -253,12 +252,12 @@ export function NewCustomerDialog({
                         />
                     </div>
 
-                    <div className="space-y-2">
+                    <div className="flex flex-col space-y-2 gap-1">
                         <label
                             htmlFor="customer-phone"
-                            className="text-sm font-medium text-white"
+                            className="text-sm font-medium text-[13px] text-white"
                         >
-                            WhatsApp
+                            WhatsApp *
                         </label>
 
                         <input
@@ -299,15 +298,23 @@ export function NewCustomerDialog({
                     </div>
                 </div>
 
-                <DialogFooter className="border-t border-neutral-800 bg-[#0d0d0d] px-6 py-4">
-                    <div className="flex w-full justify-end gap-2">
+                <div
+                    className="
+                        w-full
+                        border-t
+                        border-neutral-800
+                        rounded-b-lg
+                        bg-[#0d0d0d]
+                        px-6
+                        py-4
+                    "
+                >
+                    <div className="flex w-full items-center justify-end gap-3">
                         <Button
                             type="button"
                             variant="ghost"
                             onClick={() =>
-                                handleOpenChange(
-                                    false,
-                                )
+                                handleOpenChange(false)
                             }
                             disabled={saving}
                             className="
@@ -315,7 +322,9 @@ export function NewCustomerDialog({
                                 px-5
                                 text-neutral-400
                                 hover:bg-neutral-900
+                                text-[13px]
                                 hover:text-white
+                                hover:cursor-pointer
                             "
                         >
                             Cancelar
@@ -323,15 +332,15 @@ export function NewCustomerDialog({
 
                         <Button
                             type="button"
-                            onClick={
-                                handleSubmit
-                            }
+                            onClick={handleSubmit}
                             disabled={saving}
                             className="
                                 h-11
+                                min-w-36
                                 bg-emerald-500
                                 px-5
                                 font-semibold
+                                text-[13px]
                                 text-black
                                 hover:bg-emerald-400
                             "
@@ -345,11 +354,11 @@ export function NewCustomerDialog({
                                     Salvando...
                                 </>
                             ) : (
-                                "Criar cliente"
+                                "Cadastrar"
                             )}
                         </Button>
                     </div>
-                </DialogFooter>
+                </div>
             </DialogContent>
         </Dialog>
     );

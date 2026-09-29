@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarPlus, Scissors } from "lucide-react";
+import { CalendarPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface AppointmentsHeaderProps {
@@ -15,7 +15,7 @@ export function AppointmentsHeader({
         <header className="flex flex-col gap-4 border-b border-neutral-900 pb-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-950/50 text-emerald-400">
-                    <Scissors size={22} />
+                    <CalendarPlus size={22} />
                 </div>
 
                 <div>

@@ -54,48 +54,47 @@ function formatPhone(phone: string) {
 }
 
 function formatCreatedAt(createdAt: string) {
-  const created = new Date(createdAt);
-  const now = new Date();
+    const created = new Date(createdAt);
+    const now = new Date();
 
-  const diffMs =
-    now.getTime() - created.getTime();
+    const diffMs = now.getTime() - created.getTime();
 
-  const diffDays = Math.floor(
-    diffMs / (1000 * 60 * 60 * 24),
-  );
+    const diffDays = Math.floor(
+        diffMs / (1000 * 60 * 60 * 24),
+    );
 
-  if (diffDays <= 0) {
-    return "hoje";
-  }
+    if (diffDays <= 0) {
+        return "hoje";
+    }
 
-  if (diffDays === 1) {
-    return "há 1 dia";
-  }
+    if (diffDays === 1) {
+        return "há 1 dia";
+    }
 
-  if (diffDays < 30) {
-    return `há ${diffDays} dias`;
-  }
+    if (diffDays < 30) {
+        return `há ${diffDays} dias`;
+    }
 
-  const months = Math.floor(
-    diffDays / 30,
-  );
+    const months = Math.floor(
+        diffDays / 30,
+    );
 
-  if (months === 1) {
-    return "há 1 mês";
-  }
+    if (months === 1) {
+        return "há 1 mês";
+    }
 
-  return `há ${months} meses`;
+    return `há ${months} meses`;
 }
 
 function isNewCustomer(createdAt: string) {
-  const created = new Date(createdAt);
-  const now = new Date();
+    const created = new Date(createdAt);
+    const now = new Date();
 
-  const diffDays =
-    (now.getTime() - created.getTime()) /
-    (1000 * 60 * 60 * 24);
+    const diffDays =
+        (now.getTime() - created.getTime()) /
+        (1000 * 60 * 60 * 24);
 
-  return diffDays <= 30;
+    return diffDays <= 30;
 }
 
 
@@ -196,11 +195,11 @@ export default function CustomersPage() {
 
     useEffect(() => {
         const timeout = window.setTimeout(() => {
-        void loadCustomers();
+            void loadCustomers();
         }, 0);
 
         return () => {
-        window.clearTimeout(timeout);
+            window.clearTimeout(timeout);
         };
     }, []);
 
@@ -287,9 +286,9 @@ export default function CustomersPage() {
 
     const newCustomers =
         customers.filter((customer) =>
-        isNewCustomer(
-            customer.createdAt,
-        ),
+            isNewCustomer(
+                customer.createdAt,
+            ),
         ).length;
 
     return (
@@ -297,19 +296,19 @@ export default function CustomersPage() {
         {/* Header */}
         <header className="flex flex-col gap-4 border-b border-neutral-900 pb-6 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400">
-                <Users size={21} />
-            </div>
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400">
+                    <Users size={21} />
+                </div>
 
-            <div>
-                <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-                Clientes
-                </h1>
+                <div>
+                    <h1 className="text-2xl font-bold tracking-tight">
+                        Clientes
+                    </h1>
 
-                <p className="mt-1 text-sm text-neutral-500">
-                Gerencie sua carteira de clientes.
-                </p>
-            </div>
+                    <p className="text-[13px] text-muted-foreground">
+                        Gerencie sua carteira de clientes.
+                    </p>
+                </div>
             </div>
 
             <Button
@@ -485,7 +484,7 @@ export default function CustomersPage() {
                         {
                             customers.filter(
                                 (customer) =>
-                                    customer.active,
+                                    !customer.active,
                             ).length
                         }
                     </span>
@@ -551,7 +550,7 @@ export default function CustomersPage() {
                             </h2>
 
                             {!customer.active && (
-                                <span className="rounded-full border border-neutral-700 bg-neutral-800 px-2 py-0.5 text-[10px] font-medium text-neutral-400">
+                                <span className="rounded-full border border-red-500 bg-red-800 px-2 py-0.5 text-[10px] font-medium text-neutral-400">
                                     Inativo
                                 </span>
                             )}

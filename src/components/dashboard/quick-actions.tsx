@@ -2,19 +2,21 @@
 
 import {
   CalendarPlus,
-  ClipboardList,
   Scissors,
+  CalendarCheck
 } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
 
 interface QuickActionsProps {
-  onNewAppointment?: () => void;
-  onViewAppointments?: () => void;
+    onNewAppointment: () => void;
+    onNewService: () => void;
+    onViewAppointments: () => void;
 }
 
 export function QuickActions({
   onNewAppointment,
+  onNewService,
   onViewAppointments
 }: QuickActionsProps) {
   return (
@@ -27,13 +29,14 @@ export function QuickActions({
       />
 
       <Action
-        icon={<ClipboardList size={20} />}
-        title="Nova Comanda"
-        description="Criar nova comanda"
+        icon={<Scissors size={20} />}
+        title="Nova Serviço"
+        description="Criar novo serviço"
+        onClick={onNewService}
       />
 
       <Action
-        icon={<Scissors size={20} />}
+        icon={<CalendarCheck size={20} />}
         title="Ver Agendamentos"
         description="Gerenciar todos os horários"
         onClick={onViewAppointments} 

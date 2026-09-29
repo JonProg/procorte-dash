@@ -12,7 +12,11 @@ import { WelcomeCard } from "@/components/dashboard/welcome-card";
 import { MetricCards } from "@/components/dashboard/metric-cards";
 import { UpcomingAppointments } from "@/components/dashboard/upcoming-appointments";
 import { QuickActions } from "@/components/dashboard/quick-actions";
+
 import { NewAppointmentDialog } from "@/components/dashboard/new-appointment/new-appointment-dialog";
+import { ServiceFormDialog } from "@/components/services/service-form-dialog";
+
+import type { Service } from "@/components/services/service-types";
 
 interface BarbershopProfile {
     id: string;
@@ -22,13 +26,22 @@ interface BarbershopProfile {
 
 export default function HomePage() {
     const { user, loading: authLoading } = useAuth();
-
     const router = useRouter();
 
     const [
         appointmentDialogOpen,
         setAppointmentDialogOpen,
     ] = useState(false);
+
+    const [
+        serviceDialogOpen,
+        setServiceDialogOpen,
+    ] = useState(false);
+
+    const [
+        selectedService,
+        setSelectedService,
+    ] = useState<Service | null>(null);
 
     const [
         barbershop,
@@ -51,19 +64,21 @@ export default function HomePage() {
             try {
                 setBarbershopLoading(true);
 
-                const response = await api.get<BarbershopProfile>(
-                    "/barbershops/profile",
-                );
+                const response =
+                    await api.get<BarbershopProfile>(
+                        "/barbershops/profile",
+                    );
 
                 if (!cancelled) {
-                setBarbershop(response.data);
+                    setBarbershop(response.data);
                 }
-            } catch (error: unknown) {
+            } catch (error) {
                 if (!cancelled) {
                     toast.error(
                         "Não foi possível carregar sua barbearia",
                     );
-                    console.log(error)
+
+                    console.error(error);
                 }
             } finally {
                 if (!cancelled) {
@@ -75,18 +90,66 @@ export default function HomePage() {
         void loadBarbershop();
 
         return () => {
-        cancelled = true;
+            cancelled = true;
         };
     }, [authLoading, user]);
+
+    async function handleSubmitService(
+        formData: FormData,
+    ) {
+        try {
+            if (selectedService) {
+                await api.patch(
+                    `/services/${selectedService.id}`,
+                    formData,
+                    {
+                        headers: {
+                            "Content-Type":
+                                "multipart/form-data",
+                        },
+                    },
+                );
+
+                toast.success("Serviço atualizado");
+            } else {
+                await api.post(
+                    "/services",
+                    formData,
+                    {
+                        headers: {
+                            "Content-Type":
+                                "multipart/form-data",
+                        },
+                    },
+                );
+
+                toast.success("Serviço criado");
+            }
+
+            setServiceDialogOpen(false);
+            setSelectedService(null);
+        } catch (error) {
+            console.error(
+                "Erro ao salvar serviço:",
+                error,
+            );
+
+            toast.error(
+                "Não foi possível salvar o serviço.",
+            );
+
+            throw error;
+        }
+    }
 
     if (
         authLoading ||
         barbershopLoading
     ) {
         return (
-        <div className="flex min-h-screen items-center justify-center bg-[#050505] text-white">
-            Carregando...
-        </div>
+            <div className="flex min-h-screen items-center justify-center bg-[#050505] text-white">
+                Carregando...
+            </div>
         );
     }
 
@@ -96,52 +159,67 @@ export default function HomePage() {
 
     const publicUrl =
         typeof window !== "undefined"
-        ? `${window.location.origin}/${barbershop.slug}`
-        : `/${barbershop.slug}`;
+            ? `${window.location.origin}/${barbershop.slug}`
+            : `/${barbershop.slug}`;
 
     return (
         <>
-        <div className="space-y-6">
-            <div className="hidden md:block">
-                <DashboardHeader
-                    publicUrl={publicUrl}
+            <div className="space-y-6">
+                <div className="hidden md:block">
+                    <DashboardHeader
+                        publicUrl={publicUrl}
+                    />
+                </div>
+
+                <WelcomeCard
+                    name={user.name}
                 />
+
+                <section>
+                    <QuickActions
+                        onNewAppointment={() =>
+                            setAppointmentDialogOpen(true)
+                        }
+                        onNewService={() => {
+                            setSelectedService(null);
+                            setServiceDialogOpen(true);
+                        }}
+                        onViewAppointments={() =>
+                            router.push(
+                                "/dashboard/appointments",
+                            )
+                        }
+                    />
+                </section>
+
+                <section>
+                    <UpcomingAppointments />
+                </section>
+
+                <section>
+                    <MetricCards />
+                </section>
             </div>
 
-            <div className="space-y-4">
-            <WelcomeCard
-                name={user.name}
-            />
-            </div>
-
-            <section>
-            <QuickActions
-                onNewAppointment={() =>
-                setAppointmentDialogOpen(true)
-                }
-                onViewAppointments={() =>
-                router.push(
-                    "/dashboard/appointments",
-                )
+            <NewAppointmentDialog
+                open={appointmentDialogOpen}
+                onOpenChange={
+                    setAppointmentDialogOpen
                 }
             />
-            </section>
 
-            <section>
-                <UpcomingAppointments />
-            </section>
+            <ServiceFormDialog
+                open={serviceDialogOpen}
+                onOpenChange={(open) => {
+                    setServiceDialogOpen(open);
 
-            <section>
-                <MetricCards />
-            </section>
-        </div>
-
-        <NewAppointmentDialog
-            open={appointmentDialogOpen}
-            onOpenChange={
-            setAppointmentDialogOpen
-            }
-        />
+                    if (!open) {
+                        setSelectedService(null);
+                    }
+                }}
+                service={selectedService}
+                onSubmit={handleSubmitService}
+            />
         </>
     );
 }

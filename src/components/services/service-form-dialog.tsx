@@ -2,6 +2,7 @@
 
 import {
     useState,
+    useRef
 } from "react";
 
 import {
@@ -98,51 +99,64 @@ export function ServiceFormDialog({
 
     const [error, setError] =
         useState("");
+    
+    const [
+        removeExistingImage,
+        setRemoveExistingImage,
+    ] = useState(false);
+    
+    const imageInputRef = useRef<HTMLInputElement>(null);
 
     function handleImageChange(
         event: React.ChangeEvent<HTMLInputElement>,
     ) {
         const file =
-        event.target.files?.[0];
+            event.target.files?.[0];
 
         if (!file) return;
 
         if (
-        !ACCEPTED_TYPES.includes(
-            file.type,
-        )
+            !ACCEPTED_TYPES.includes(
+                file.type,
+            )
         ) {
-        setError(
-            "Use uma imagem JPG, PNG ou WebP.",
-        );
-        return;
+            setError(
+                "Use uma imagem JPG, PNG ou WebP.",
+            );
+
+            event.target.value = "";
+            return;
         }
 
         if (
-        file.size >
-        MAX_IMAGE_SIZE
+            file.size >
+            MAX_IMAGE_SIZE
         ) {
-        setError(
-            "A imagem deve ter no máximo 4 MB.",
-        );
-        return;
+            setError(
+                "A imagem deve ter no máximo 4 MB.",
+            );
+
+            event.target.value = "";
+            return;
         }
 
         setError("");
         setImage(file);
 
+        setRemoveExistingImage(false);
+
         const reader =
-        new FileReader();
+            new FileReader();
 
         reader.onload = () => {
-        if (
-            typeof reader.result ===
-            "string"
-        ) {
-            setPreview(
-            reader.result,
-            );
-        }
+            if (
+                typeof reader.result ===
+                "string"
+            ) {
+                setPreview(
+                    reader.result,
+                );
+            }
         };
 
         reader.readAsDataURL(file);
@@ -150,9 +164,15 @@ export function ServiceFormDialog({
 
     function removeImage() {
         setImage(null);
-        setPreview(
-        service?.imageUrl ?? null,
-        );
+        setPreview(null);
+
+        if (service?.imageUrl) {
+            setRemoveExistingImage(true);
+        }
+
+        if (imageInputRef.current) {
+            imageInputRef.current.value = "";
+        }
     }
 
     async function handleSubmit(
@@ -225,8 +245,15 @@ export function ServiceFormDialog({
 
         if (image) {
             formData.append(
-            "image",
-            image,
+                "image",
+                image,
+            );
+        }
+
+        if (removeExistingImage) {
+            formData.append(
+                "removeImage",
+                "true",
             );
         }
 
@@ -534,6 +561,7 @@ return (
                                 </span>
 
                                 <input
+                                    ref={imageInputRef}
                                     type="file"
                                     accept="image/jpeg,image/png,image/webp"
                                     className="hidden"
