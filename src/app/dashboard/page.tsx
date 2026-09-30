@@ -17,6 +17,7 @@ import { NewAppointmentDialog } from "@/components/dashboard/new-appointment/new
 import { ServiceFormDialog } from "@/components/services/service-form-dialog";
 
 import type { Service } from "@/components/services/service-types";
+import { isAxiosError } from "axios";
 
 interface BarbershopProfile {
     id: string;
@@ -64,15 +65,23 @@ export default function HomePage() {
             try {
                 setBarbershopLoading(true);
 
-                const response =
-                    await api.get<BarbershopProfile>(
-                        "/barbershops/profile",
-                    );
+                const response = await api.get<BarbershopProfile>(
+                    "/barbershops/profile",
+                );
 
                 if (!cancelled) {
                     setBarbershop(response.data);
                 }
             } catch (error) {
+                if (
+                    isAxiosError(error) &&
+                    error.response?.status === 404
+                ) {
+                    router.replace("/setup",);
+
+                    return;
+                }
+
                 if (!cancelled) {
                     toast.error(
                         "Não foi possível carregar sua barbearia",
@@ -92,7 +101,7 @@ export default function HomePage() {
         return () => {
             cancelled = true;
         };
-    }, [authLoading, user]);
+    }, [authLoading, router, user]);
 
     async function handleSubmitService(
         formData: FormData,

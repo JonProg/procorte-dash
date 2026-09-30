@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { AuthBrand } from "./auth-brand";
 import { LoginForm } from "./login-form";
 
@@ -5,7 +7,6 @@ export function LoginPage() {
     return (
         <main className="min-h-screen bg-black">
             <div className="grid min-h-screen lg:grid-cols-2">
-
                 {/* Lado esquerdo */}
                 <section
                     className="
@@ -44,7 +45,18 @@ export function LoginPage() {
 
                     <AuthBrand />
 
-                    <div className="relative z-10 flex max-w-xl flex-col justify-center px-8 sm:px-16">
+                    <div
+                        className="
+                            relative
+                            z-10
+                            flex
+                            max-w-xl
+                            flex-col
+                            justify-center
+                            px-8
+                            sm:px-16
+                        "
+                    >
                         <h1
                             className="
                                 text-5xl
@@ -61,7 +73,15 @@ export function LoginPage() {
                             </span>
                         </h1>
 
-                        <p className="mt-7 max-w-lg text-lg leading-relaxed text-neutral-500">
+                        <p
+                            className="
+                                mt-7
+                                max-w-lg
+                                text-lg
+                                leading-relaxed
+                                text-neutral-500
+                            "
+                        >
                             A plataforma definitiva para gerenciar
                             agendamentos, clientes e serviços com a
                             velocidade do WhatsApp.
@@ -83,7 +103,6 @@ export function LoginPage() {
                     "
                 >
                     <div className="w-full max-w-135">
-
                         <div>
                             <h2 className="text-4xl font-bold tracking-tight text-white">
                                 Entrar
@@ -94,17 +113,42 @@ export function LoginPage() {
                             </p>
                         </div>
 
-                        <LoginForm />
+                        <div className="mt-8">
+                            <LoginForm />
+                        </div>
 
-                        <p className="mt-10 text-center text-sm text-neutral-500">
-                            Não tem uma conta?{" "}
-                            <a
+                        {/* Cadastro */}
+                        <div className="mt-8 border-t border-neutral-900 pt-6 text-center">
+                            <p className="text-sm text-neutral-500">
+                                Ainda não possui uma conta?
+                            </p>
+
+                            <Link
                                 href="/register"
-                                className="font-semibold text-emerald-500 transition hover:text-emerald-400"
+                                className="
+                                    mt-3
+                                    inline-flex
+                                    w-full
+                                    items-center
+                                    justify-center
+                                    rounded-xl
+                                    border
+                                    border-neutral-800
+                                    bg-neutral-900/50
+                                    px-4
+                                    py-3
+                                    text-sm
+                                    font-semibold
+                                    text-emerald-400
+                                    transition
+                                    hover:border-emerald-500/30
+                                    hover:bg-emerald-500/5
+                                    hover:text-emerald-300
+                                "
                             >
-                                Cadastre-se agora
-                            </a>
-                        </p>
+                                Criar minha conta
+                            </Link>
+                        </div>
                     </div>
                 </section>
             </div>

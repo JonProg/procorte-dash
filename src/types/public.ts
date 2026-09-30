@@ -25,6 +25,9 @@ export interface PublicBarbershop {
     name: string;
     phone: string;
     address: string | null;
+
+    profileImageUrl: string | null;
+    
     breakStart: string | null;
     breakEnd: string | null;
     timezone: string;

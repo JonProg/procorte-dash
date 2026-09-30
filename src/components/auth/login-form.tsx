@@ -1,53 +1,164 @@
 "use client";
 
-import { Eye, EyeOff, Loader2 } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useState, SubmitEvent } from "react";
+import {
+    Eye,
+    EyeOff,
+    Loader2,
+} from "lucide-react";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import {
+    useRouter,
+} from "next/navigation";
 
-import { toast } from "sonner";
-import { api } from "@/lib/api";
+import {
+    useState,
+    SubmitEvent,
+} from "react";
+
 import axios from "axios";
 
+import {
+    Button,
+} from "@/components/ui/button";
+
+import {
+    Input,
+} from "@/components/ui/input";
+
+import {
+    toast,
+} from "sonner";
+
+import {
+    api,
+} from "@/lib/api";
 
 export function LoginForm() {
     const router = useRouter();
 
-    const [showPassword, setShowPassword] = useState(false);
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
-    const [loading, setLoading] = useState(false);
+    const [
+        showPassword,
+        setShowPassword,
+    ] = useState(false);
 
-    async function handleSubmit(event: SubmitEvent) {
+    const [
+        email,
+        setEmail,
+    ] = useState("");
+
+    const [
+        password,
+        setPassword,
+    ] = useState("");
+
+    const [
+        loading,
+        setLoading,
+    ] = useState(false);
+
+    async function handleSubmit(
+        event: SubmitEvent<HTMLFormElement>,
+    ) {
         event.preventDefault();
 
         setLoading(true);
 
         try {
-            const response = await api.post("/auth/login",
+            /*
+             * 1. Login
+             */
+            const response =
+                await api.post(
+                    "/auth/login",
+                    {
+                        email:
+                            email
+                                .trim()
+                                .toLowerCase(),
+                        password,
+                    },
+                );
+
+            toast.success(
+                "Login realizado com sucesso!",
                 {
-                    email,
-                    password,
-                }
+                    description:
+                        `Bem-vindo, ${response.data.user.name}.`,
+                },
             );
 
-            toast.success("Login realizado com sucesso!", {
-                description: `Bem-vindo, ${response.data.user.name}.`,
-            });
+            /*
+             * 2. Descobre se o usuário
+             * já possui uma barbearia.
+             */
+            try {
+                await api.get(
+                    "/barbershops/profile",
+                );
 
-            router.push("/dashboard");
+                /*
+                 * Possui barbearia
+                 */
+                router.replace(
+                    "/dashboard",
+                );
+            } catch (
+                profileError
+            ) {
+                /*
+                 * Usuário autenticado,
+                 * mas ainda não possui
+                 * uma barbearia.
+                 */
+                if (
+                    axios.isAxiosError(
+                        profileError,
+                    ) &&
+                    profileError.response
+                        ?.status ===
+                        404
+                ) {
+                    router.replace(
+                        "/setup",
+                    );
+
+                    return;
+                }
+
+                /*
+                 * Outro erro de API
+                 */
+                throw profileError;
+            }
         } catch (error) {
+            console.error(
+                "Erro ao realizar login:",
+                error,
+            );
+
             const message =
-                axios.isAxiosError(error)
-                    ? error.response?.data?.message ??
-                        "Email ou senha inválidos."
+                axios.isAxiosError(
+                    error,
+                )
+                    ? error.response
+                          ?.data
+                          ?.message ??
+                      "Email ou senha inválidos."
                     : "Não foi possível realizar o login.";
 
-            toast.error("Não foi possível entrar", {
-                description: message,
-            });
+            toast.error(
+                "Não foi possível entrar",
+                {
+                    description:
+                        Array.isArray(
+                            message,
+                        )
+                            ? message.join(
+                                  ", ",
+                              )
+                            : message,
+                },
+            );
         } finally {
             setLoading(false);
         }
@@ -58,6 +169,7 @@ export function LoginForm() {
             onSubmit={handleSubmit}
             className="mt-10 space-y-6"
         >
+            {/* Email */}
             <div className="space-y-2">
                 <label
                     htmlFor="email"
@@ -70,20 +182,26 @@ export function LoginForm() {
                     id="email"
                     type="email"
                     value={email}
-                    onChange={(event) =>
-                        setEmail(event.target.value)
+                    onChange={(
+                        event,
+                    ) =>
+                        setEmail(
+                            event
+                                .target
+                                .value,
+                        )
                     }
                     placeholder="seu@email.com"
                     autoComplete="email"
                     required
                     disabled={loading}
                     className="
+                        mt-2
                         h-14
                         rounded-xl
                         border-neutral-800
                         bg-[#1a1a1a]
                         px-4
-                        mt-2
                         text-white
                         placeholder:text-neutral-600
                         focus-visible:border-emerald-500
@@ -92,6 +210,7 @@ export function LoginForm() {
                 />
             </div>
 
+            {/* Senha */}
             <div className="space-y-2">
                 <label
                     htmlFor="password"
@@ -108,14 +227,24 @@ export function LoginForm() {
                                 ? "text"
                                 : "password"
                         }
-                        value={password}
-                        onChange={(event) =>
-                            setPassword(event.target.value)
+                        value={
+                            password
+                        }
+                        onChange={(
+                            event,
+                        ) =>
+                            setPassword(
+                                event
+                                    .target
+                                    .value,
+                            )
                         }
                         placeholder="Sua senha"
                         autoComplete="current-password"
                         required
-                        disabled={loading}
+                        disabled={
+                            loading
+                        }
                         className="
                             h-14
                             rounded-xl
@@ -133,9 +262,16 @@ export function LoginForm() {
                     <button
                         type="button"
                         onClick={() =>
-                            setShowPassword((value) => !value)
+                            setShowPassword(
+                                (
+                                    value,
+                                ) =>
+                                    !value,
+                            )
                         }
-                        disabled={loading}
+                        disabled={
+                            loading
+                        }
                         className="
                             absolute
                             right-4
@@ -143,22 +279,33 @@ export function LoginForm() {
                             -translate-y-1/2
                             text-neutral-500
                             transition
-                            hover:text-white
                             hover:cursor-pointer
+                            hover:text-white
                         "
                     >
                         {showPassword ? (
-                            <EyeOff size={20} />
+                            <EyeOff
+                                size={
+                                    20
+                                }
+                            />
                         ) : (
-                            <Eye size={20} />
+                            <Eye
+                                size={
+                                    20
+                                }
+                            />
                         )}
                     </button>
                 </div>
             </div>
 
+            {/* Botão */}
             <Button
                 type="submit"
-                disabled={loading}
+                disabled={
+                    loading
+                }
                 className="
                     h-14
                     w-full
@@ -175,9 +322,12 @@ export function LoginForm() {
                 {loading ? (
                     <>
                         <Loader2
-                            size={20}
+                            size={
+                                20
+                            }
                             className="mr-2 animate-spin"
                         />
+
                         Entrando...
                     </>
                 ) : (

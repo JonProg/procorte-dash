@@ -9,6 +9,8 @@ import {
     MoreHorizontal,
     Phone,
     Trash2,
+    Check,
+    Loader2,
     X,
 } from "lucide-react";
 
@@ -129,8 +131,9 @@ export function AppointmentCard({
         setDetailsDialogOpen,
     ] = useState(false);
 
-    const status =
-        statusConfig[appointment.status];
+    const [confirming, setConfirming] = useState(false);
+
+    const status = statusConfig[appointment.status];
 
     const initial =
         appointment.customerName
@@ -176,6 +179,23 @@ export function AppointmentCard({
             setDeleteDialogOpen(false);
         } finally {
             setDeleting(false);
+        }
+    }
+
+    async function handleConfirm() {
+        if (!onStatusChange || appointment.status !== "PENDING") {
+            return;
+        }
+
+        try {
+            setConfirming(true);
+
+            await onStatusChange(
+                appointment.id,
+                "CONFIRMED",
+            );
+        } finally {
+            setConfirming(false);
         }
     }
 
@@ -359,6 +379,37 @@ export function AppointmentCard({
                                     Ver detalhes
                                 </span>
                             </button>
+
+                            {appointment.status === "PENDING" && onStatusChange && (
+                                <Button
+                                    type="button"
+                                    onClick={handleConfirm}
+                                    disabled={confirming}
+                                    className="
+                                        gap-2
+                                        bg-emerald-500
+                                        text-black
+                                        hover:bg-emerald-400
+                                        disabled:cursor-not-allowed
+                                        disabled:opacity-60
+                                    "
+                                >
+                                    {confirming ? (
+                                        <>
+                                            <Loader2
+                                                size={16}
+                                                className="animate-spin"
+                                            />
+                                            Aceitando...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Check size={16} />
+                                            Aceitar
+                                        </>
+                                    )}
+                                </Button>
+                            )}
 
                             <DropdownMenu>
                                 <DropdownMenuTrigger

@@ -11,7 +11,7 @@ export default function DashboardLayout({
 }: DashboardLayoutProps) {
     return (
         <DashboardShell>
-        {children}
+            {children}
         </DashboardShell>
     );
 }

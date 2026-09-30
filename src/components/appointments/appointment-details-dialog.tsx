@@ -476,7 +476,7 @@ export function AppointmentDetailsDialog({
                     </div>
 
                     {/* Footer */}
-                    <DialogFooter className="border-t border-neutral-800 bg-[#0d0d0d] px-6 py-4">
+                    <DialogFooter className="border-t border-neutral-800 bg-[#0d0d0d] px-8 py-7">
                         <div className="flex w-full items-center justify-end gap-3">
                             <Button
                                 type="button"

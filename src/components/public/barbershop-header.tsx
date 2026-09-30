@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 import {
     Clock3,
 } from "lucide-react";
@@ -12,7 +14,9 @@ interface BarbershopHeaderProps {
     barbershop: PublicBarbershop;
 }
 
-function getInitials(name: string) {
+function getInitials(
+    name: string,
+) {
     const parts = name
         .trim()
         .split(/\s+/);
@@ -182,15 +186,32 @@ export function BarbershopHeader({
                 "
             />
 
-            <div className="relative mx-auto flex max-w-4xl flex-col items-center px-4 pb-8 pt-10 text-center sm:pt-14">
-                {/* Avatar */}
+            <div
+                className="
+                    relative
+                    mx-auto
+                    flex
+                    max-w-4xl
+                    flex-col
+                    items-center
+                    px-4
+                    pb-8
+                    pt-10
+                    text-center
+                    sm:pt-14
+                "
+            >
+                {/* Avatar / Foto */}
                 <div
                     className="
+                        relative
                         flex
                         h-28
                         w-28
+                        shrink-0
                         items-center
                         justify-center
+                        overflow-hidden
                         rounded-full
                         border-2
                         border-emerald-500
@@ -203,12 +224,38 @@ export function BarbershopHeader({
                         sm:w-32
                     "
                 >
-                    {getInitials(
-                        barbershop.name,
+                    {barbershop.profileImageUrl ? (
+                        <Image
+                            src={
+                                barbershop.profileImageUrl
+                            }
+                            alt={`Foto da ${barbershop.name}`}
+                            fill
+                            priority
+                            unoptimized
+                            className="object-cover"
+                            sizes="128px"
+                        />
+                    ) : (
+                        <span>
+                            {getInitials(
+                                barbershop.name,
+                            )}
+                        </span>
                     )}
                 </div>
 
-                <h1 className="mt-5 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                {/* Nome */}
+                <h1
+                    className="
+                        mt-5
+                        text-3xl
+                        font-bold
+                        tracking-tight
+                        text-white
+                        sm:text-4xl
+                    "
+                >
                     {barbershop.name}
                 </h1>
 
@@ -250,7 +297,25 @@ export function BarbershopHeader({
                 </div>
 
                 {/* Horários */}
-                <div className="mt-6 flex max-w-full items-center gap-2 overflow-hidden rounded-full border border-neutral-900 bg-[#090909]/90 px-4 py-2.5 text-xs text-neutral-500 backdrop-blur">
+                <div
+                    className="
+                        mt-6
+                        flex
+                        max-w-full
+                        items-center
+                        gap-2
+                        overflow-hidden
+                        rounded-full
+                        border
+                        border-neutral-900
+                        bg-[#090909]/90
+                        px-4
+                        py-2.5
+                        text-xs
+                        text-neutral-500
+                        backdrop-blur
+                    "
+                >
                     <Clock3
                         size={14}
                         className="shrink-0 text-emerald-500"
@@ -280,7 +345,9 @@ export function BarbershopHeader({
                                         day.dayOfWeek,
                                     )}: ${day.openingTime}-${day.closingTime}`,
                             )
-                            .join(" • ")}
+                            .join(
+                                " • ",
+                            )}
                     </span>
                 </div>
             </div>

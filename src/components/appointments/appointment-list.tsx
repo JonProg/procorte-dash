@@ -5,6 +5,7 @@ import type {
     AppointmentStatus,
 } from "./appointment-types";
 
+
 interface AppointmentListProps {
     appointments: Appointment[];
 
@@ -83,11 +84,10 @@ export function AppointmentList({
         );
     }
 
-    const groups =
-        groupByDate(appointments);
+    const groups = groupByDate(appointments);
 
-    const sortedGroups =
-        Object.entries(groups).sort(
+
+    const sortedGroups = Object.entries(groups).sort(
             ([dateA], [dateB]) =>
                 dateB.localeCompare(dateA),
         );
