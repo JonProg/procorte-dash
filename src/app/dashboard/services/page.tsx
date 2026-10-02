@@ -176,6 +176,7 @@ export default function ServicesPage() {
             onClick={handleNewService}
             className="
                 h-10
+                w-full
                 gap-2
                 rounded-xl
                 bg-emerald-500

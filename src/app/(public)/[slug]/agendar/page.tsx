@@ -31,8 +31,7 @@ export default async function BookingPage({
         serviceIds,
     } = await searchParams;
 
-    const response =
-        await fetch(
+    const response = await fetch(
             `${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api"}/public/barbershops/${slug}`,
             {
                 cache: "no-store",

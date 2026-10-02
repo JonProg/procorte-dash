@@ -16,7 +16,6 @@ import {
     CardFooter,
 } from "@/components/ui/card";
 
-
 import { useEffect, useState } from "react";
 
 interface WelcomeCardProps {
@@ -40,14 +39,11 @@ export function WelcomeCard({
     }, []);
 
     const formatter =
-        new Intl.DateTimeFormat(
-            "pt-BR",
-            {
-                weekday: "long",
-                day: "numeric",
-                month: "long",
-            }
-        );
+        new Intl.DateTimeFormat("pt-BR", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+        });
 
     const formattedDate =
         formatter.format(currentDate);
@@ -78,30 +74,84 @@ export function WelcomeCard({
 
     return (
         <Card className="overflow-hidden border border-neutral-800 bg-[#0b0b0b]">
-            <CardContent className="flex justify-between p-5 md:px-8">
+            <CardContent
+                className="
+                    flex
+                    flex-col
+                    gap-5
+                    p-5
+                    md:flex-row
+                    md:items-center
+                    md:justify-between
+                    md:px-8
+                    md:py-6
+                "
+            >
+                {/* Saudação */}
+                <div className="min-w-0">
+                    <p className="mb-2 text-sm text-muted-foreground">
+                        {capitalizedDate}
+                    </p>
 
-                <div className="flex items-start">
-                    <div>
-                        <p className="mb-2 text-sm text-muted-foreground">
-                            {capitalizedDate}
-                        </p>
+                    <h2
+                        className="
+                            flex
+                            items-center
+                            gap-2
+                            text-2xl
+                            font-bold
+                            leading-tight
+                            text-white
+                            md:text-3xl
+                        "
+                    >
+                        <GreetingIcon
+                            size={26}
+                            className={iconColor}
+                        />
 
-                        <h2 className="flex items-center text-2xl gap-2 font-bold text-white md:text-3xl">
-                            <GreetingIcon size={28} className={iconColor} />
-                            {greeting}, {name}!
-                        </h2>
+                        <span>
+                            {greeting},{" "}
+                            {name}!
+                        </span>
+                    </h2>
 
-                        <p className="mt-1 max-w-lg text-sm leading-6 text-muted-foreground">
-                            Aqui está o resumo da sua barbearia hoje.
-                        </p>
-                    </div>
+                    <p
+                        className="
+                            mt-2
+                            max-w-lg
+                            text-sm
+                            leading-6
+                            text-muted-foreground
+                        "
+                    >
+                        Aqui está o resumo da sua
+                        barbearia hoje.
+                    </p>
                 </div>
 
-                <div className="mt-5 inline-flex items-center gap-3 rounded-2xl border border-emerald-900/50 bg-emerald-950/30 px-5 py-3">
-
+                {/* Status */}
+                <div
+                    className="
+                        flex
+                        w-full
+                        items-center
+                        gap-3
+                        rounded-2xl
+                        border
+                        border-emerald-900/50
+                        bg-emerald-950/30
+                        px-4
+                        py-3
+                        md:w-auto
+                        md:min-w-45
+                        md:px-5
+                        md:py-4
+                    "
+                >
                     <CheckCircle2
-                        size={25}
-                        className="text-emerald-400"
+                        size={24}
+                        className="shrink-0 text-emerald-400"
                     />
 
                     <div>
@@ -114,11 +164,9 @@ export function WelcomeCard({
                         </p>
                     </div>
                 </div>
-
             </CardContent>
 
             <CardFooter className="border-t border-neutral-900 p-0">
-
                 <Link
                     href="/dashboard/appointments"
                     className="
@@ -140,7 +188,6 @@ export function WelcomeCard({
 
                     <ArrowRight size={17} />
                 </Link>
-
             </CardFooter>
         </Card>
     );

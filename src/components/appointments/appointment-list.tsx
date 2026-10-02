@@ -56,10 +56,8 @@ function formatDateLabel(
     return new Intl.DateTimeFormat(
         "pt-BR",
         {
-            weekday: "long",
             day: "2-digit",
             month: "long",
-            year: "numeric",
         },
     ).format(date);
 }
@@ -97,16 +95,24 @@ export function AppointmentList({
             {sortedGroups.map(
                 ([dateKey, items]) => (
                     <section key={dateKey}>
-                        <div className="mb-3 flex items-center gap-3">
-                            <h2 className="shrink-0 text-sm font-semibold capitalize text-white">
-                                {formatDateLabel(
-                                    dateKey,
-                                )}
+                        <div className="mb-3 flex min-w-0 items-center gap-2 sm:gap-3">
+                            <h2
+                                className="
+                                    min-w-0
+                                    flex-1
+                                    truncate
+                                    text-sm
+                                    font-semibold
+                                    capitalize
+                                    text-white
+                                "
+                            >
+                                {formatDateLabel(dateKey)}
                             </h2>
 
-                            <div className="h-px flex-1 bg-neutral-900" />
+                            <div className="hidden h-px flex-1 bg-neutral-900 sm:block" />
 
-                            <span className="shrink-0 text-xs text-neutral-500">
+                            <span className="shrink-0 whitespace-nowrap text-xs text-neutral-500">
                                 {items.length}{" "}
                                 {items.length === 1
                                     ? "agendamento"
@@ -115,8 +121,7 @@ export function AppointmentList({
                         </div>
 
                         <div className="space-y-3">
-                            {items.map(
-                                (appointment) => (
+                            {items.map((appointment) => (
                                     <AppointmentCard
                                         key={
                                             appointment.id

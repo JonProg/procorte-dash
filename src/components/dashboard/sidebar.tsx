@@ -17,6 +17,7 @@ import {
     Loader2,
     LogOut,
     Scissors,
+    Settings,
     Users,
     Wallet,
     X,
@@ -97,6 +98,15 @@ export function DashboardSidebar() {
                 />
             ),
             label: "Financeiro",
+        },
+        {
+            href: "/dashboard/settings",
+            icon: (
+                <Settings
+                    size={17}
+                />
+            ),
+            label: "Configurações",
         },
     ];
 

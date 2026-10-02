@@ -4,6 +4,11 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
+import {
+    Copy,
+    ExternalLink,
+} from "lucide-react";
+
 import { api } from "@/lib/api";
 import { useAuth } from "@/providers/auth-context";
 
@@ -18,6 +23,7 @@ import { ServiceFormDialog } from "@/components/services/service-form-dialog";
 
 import type { Service } from "@/components/services/service-types";
 import { isAxiosError } from "axios";
+import { Button } from "@/components/ui/button";
 
 interface BarbershopProfile {
     id: string;
@@ -53,6 +59,8 @@ export default function HomePage() {
         barbershopLoading,
         setBarbershopLoading,
     ] = useState(true);
+
+    const [copying, setCopying] = useState(false);
 
     useEffect(() => {
         if (authLoading || !user) {
@@ -102,6 +110,27 @@ export default function HomePage() {
             cancelled = true;
         };
     }, [authLoading, router, user]);
+
+    async function handleCopyLink() {
+        try {
+            setCopying(true);
+
+            await navigator.clipboard.writeText(
+                publicUrl,
+            );
+
+            toast.success("Link copiado", {
+                description:
+                    "O link público da sua barbearia foi copiado.",
+            });
+        } catch {
+            toast.error(
+                "Não foi possível copiar o link",
+            );
+        } finally {
+            setCopying(false);
+        }
+    }
 
     async function handleSubmitService(
         formData: FormData,
@@ -174,10 +203,63 @@ export default function HomePage() {
     return (
         <>
             <div className="space-y-6">
-                <div className="hidden md:block">
-                    <DashboardHeader
-                        publicUrl={publicUrl}
-                    />
+
+                {/* Desktop */}
+                <DashboardHeader
+                    publicUrl={publicUrl}
+                />
+
+                {/* Mobile */}
+                <div className="grid grid-cols-2 gap-2 md:hidden">
+                    <Button
+                        type="button"
+                        variant="outline"
+                        onClick={handleCopyLink}
+                        disabled={copying}
+                        className="
+                            h-10
+                            w-full
+                            gap-2
+                            border-neutral-800
+                            bg-neutral-950
+                            px-3
+                            text-xs
+                            font-medium
+                            text-white
+                            hover:bg-neutral-900
+                        "
+                    >
+                        <Copy size={15} />
+
+                        {copying
+                            ? "Copiando..."
+                            : "Copiar link"}
+                    </Button>
+
+                    <a
+                        href={publicUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="
+                            inline-flex
+                            h-10
+                            w-full
+                            items-center
+                            justify-center
+                            gap-2
+                            rounded-md
+                            bg-emerald-500
+                            px-3
+                            text-xs
+                            font-semibold
+                            text-black
+                            transition-colors
+                            hover:bg-emerald-400
+                        "
+                    >
+                        <ExternalLink size={15} />
+                        Ver Meu Site
+                    </a>
                 </div>
 
                 <WelcomeCard
