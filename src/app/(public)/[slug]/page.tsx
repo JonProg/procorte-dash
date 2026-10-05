@@ -76,10 +76,7 @@ export default async function PublicBarbershopPage({
     const { slug } = await params;
 
     const response = await fetch(
-        `${
-        process.env.NEXT_PUBLIC_API_URL ??
-        "http://localhost:3001/api"
-        }/public/barbershops/${slug}`,
+        `${process.env.API_URL }/public/barbershops/${slug}`,
         {
         cache: "no-store",
         },
