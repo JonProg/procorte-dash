@@ -45,7 +45,7 @@ export default async function ConfirmationPage({
 
     const response =
         await fetch(
-            `${process.env.API_URL ?? "http://localhost:3001/api"}/public/barbershops/${slug}`,
+            `${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api"}/public/barbershops/${slug}`,
             {
                 cache: "no-store",
             },

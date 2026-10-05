@@ -67,8 +67,7 @@ export function LoginForm() {
             /*
              * 1. Login
              */
-            const response =
-                await api.post(
+            const response = await api.post(
                     "/auth/login",
                     {
                         email:

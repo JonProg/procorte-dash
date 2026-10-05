@@ -32,7 +32,7 @@ export default async function BookingPage({
     } = await searchParams;
 
     const response = await fetch(
-            `${process.env.API_URL}/public/barbershops/${slug}`,
+            `${process.env.NEXT_PUBLIC_API_URL}/public/barbershops/${slug}`,
             {
                 cache: "no-store",
             },
