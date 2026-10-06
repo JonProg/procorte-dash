@@ -12,7 +12,7 @@ import {
 
 import {
     useState,
-    SubmitEvent,
+    type SubmitEvent,
 } from "react";
 
 import axios from "axios";
@@ -33,8 +33,16 @@ import {
     api,
 } from "@/lib/api";
 
+import {
+    useAuth,
+} from "@/providers/auth-context";
+
 export function LoginForm() {
     const router = useRouter();
+
+    const {
+        refreshUser,
+    } = useAuth();
 
     const [
         showPassword,
@@ -61,22 +69,31 @@ export function LoginForm() {
     ) {
         event.preventDefault();
 
+        if (loading) {
+            return;
+        }
+
         setLoading(true);
 
         try {
-            /*
-             * 1. Login
-             */
             const response = await api.post(
-                    "/auth/login",
-                    {
-                        email:
-                            email
-                                .trim()
-                                .toLowerCase(),
-                        password,
-                    },
-                );
+                "/auth/login",
+                {
+                    email: email
+                        .trim()
+                        .toLowerCase(),
+
+                    password,
+                },
+            );
+
+            /**
+             * Atualiza o AuthProvider imediatamente.
+             *
+             * Isso garante que, quando formos para
+             * /dashboard, o contexto já tenha o usuário.
+             */
+            await refreshUser();
 
             toast.success(
                 "Login realizado com sucesso!",
@@ -86,49 +103,11 @@ export function LoginForm() {
                 },
             );
 
-            /*
-             * 2. Descobre se o usuário
-             * já possui uma barbearia.
+            /**
+             * O dashboard será responsável por verificar
+             * se o usuário possui uma barbearia.
              */
-            try {
-                await api.get(
-                    "/barbershops/profile",
-                );
-
-                /*
-                 * Possui barbearia
-                 */
-                router.replace(
-                    "/dashboard",
-                );
-            } catch (
-                profileError
-            ) {
-                /*
-                 * Usuário autenticado,
-                 * mas ainda não possui
-                 * uma barbearia.
-                 */
-                if (
-                    axios.isAxiosError(
-                        profileError,
-                    ) &&
-                    profileError.response
-                        ?.status ===
-                        404
-                ) {
-                    router.replace(
-                        "/setup",
-                    );
-
-                    return;
-                }
-
-                /*
-                 * Outro erro de API
-                 */
-                throw profileError;
-            }
+            router.replace("/dashboard");
         } catch (error) {
             console.error(
                 "Erro ao realizar login:",
@@ -136,25 +115,19 @@ export function LoginForm() {
             );
 
             const message =
-                axios.isAxiosError(
-                    error,
-                )
+                axios.isAxiosError(error)
                     ? error.response
-                          ?.data
-                          ?.message ??
-                      "Email ou senha inválidos."
+                        ?.data
+                        ?.message ??
+                        "Email ou senha inválidos."
                     : "Não foi possível realizar o login.";
 
             toast.error(
                 "Não foi possível entrar",
                 {
                     description:
-                        Array.isArray(
-                            message,
-                        )
-                            ? message.join(
-                                  ", ",
-                              )
+                        Array.isArray(message)
+                            ? message.join(", ")
                             : message,
                 },
             );
@@ -169,6 +142,7 @@ export function LoginForm() {
             className="mt-10 space-y-6"
         >
             {/* Email */}
+
             <div className="space-y-2">
                 <label
                     htmlFor="email"
@@ -181,13 +155,9 @@ export function LoginForm() {
                     id="email"
                     type="email"
                     value={email}
-                    onChange={(
-                        event,
-                    ) =>
+                    onChange={(event) =>
                         setEmail(
-                            event
-                                .target
-                                .value,
+                            event.target.value,
                         )
                     }
                     placeholder="seu@email.com"
@@ -210,6 +180,7 @@ export function LoginForm() {
             </div>
 
             {/* Senha */}
+
             <div className="space-y-2">
                 <label
                     htmlFor="password"
@@ -226,24 +197,16 @@ export function LoginForm() {
                                 ? "text"
                                 : "password"
                         }
-                        value={
-                            password
-                        }
-                        onChange={(
-                            event,
-                        ) =>
+                        value={password}
+                        onChange={(event) =>
                             setPassword(
-                                event
-                                    .target
-                                    .value,
+                                event.target.value,
                             )
                         }
                         placeholder="Sua senha"
                         autoComplete="current-password"
                         required
-                        disabled={
-                            loading
-                        }
+                        disabled={loading}
                         className="
                             h-14
                             rounded-xl
@@ -262,15 +225,10 @@ export function LoginForm() {
                         type="button"
                         onClick={() =>
                             setShowPassword(
-                                (
-                                    value,
-                                ) =>
-                                    !value,
+                                (value) => !value,
                             )
                         }
-                        disabled={
-                            loading
-                        }
+                        disabled={loading}
                         className="
                             absolute
                             right-4
@@ -283,28 +241,19 @@ export function LoginForm() {
                         "
                     >
                         {showPassword ? (
-                            <EyeOff
-                                size={
-                                    20
-                                }
-                            />
+                            <EyeOff size={20} />
                         ) : (
-                            <Eye
-                                size={
-                                    20
-                                }
-                            />
+                            <Eye size={20} />
                         )}
                     </button>
                 </div>
             </div>
 
             {/* Botão */}
+
             <Button
                 type="submit"
-                disabled={
-                    loading
-                }
+                disabled={loading}
                 className="
                     h-14
                     w-full
@@ -321,9 +270,7 @@ export function LoginForm() {
                 {loading ? (
                     <>
                         <Loader2
-                            size={
-                                20
-                            }
+                            size={20}
                             className="mr-2 animate-spin"
                         />
 

@@ -5,10 +5,8 @@ import {
     useContext,
     useEffect,
     useState,
-    ReactNode,
+    type ReactNode,
 } from "react";
-
-import { useRouter } from "next/navigation";
 
 import { api } from "@/lib/api";
 
@@ -26,10 +24,9 @@ interface AuthContextData {
     refreshUser: () => Promise<void>;
 }
 
-const AuthContext =
-    createContext<AuthContextData | undefined>(
-        undefined
-    );
+const AuthContext = createContext<AuthContextData | undefined>(
+    undefined,
+);
 
 interface AuthProviderProps {
     children: ReactNode;
@@ -38,54 +35,54 @@ interface AuthProviderProps {
 export function AuthProvider({
     children,
 }: AuthProviderProps) {
-    const [user, setUser] =
-        useState<User | null>(null);
-
-    const [loading, setLoading] =
-        useState(true);
-
-    const router = useRouter();
+    const [user, setUser] = useState<User | null>(null);
+    const [loading, setLoading] = useState(true);
 
     const refreshUser = async () => {
         try {
-            const response = await api.get(
-                "/auth/me"
-            );
+            const response = await api.get<User>("/auth/me");
 
             setUser(response.data);
         } catch {
             setUser(null);
-            router.replace("/login");
         } finally {
             setLoading(false);
         }
     };
 
     useEffect(() => {
-        let mounted = true;
+        let cancelled = false;
 
-        api.get("/auth/me")
-            .then((response) => {
-                if (!mounted) return;
+        async function loadUser() {
+            try {
+                const response = await api.get<User>("/auth/me");
+
+                if (cancelled) {
+                    return;
+                }
 
                 setUser(response.data);
-            })
-            .catch(() => {
-                if (!mounted) return;
+            } catch {
+                if (cancelled) {
+                    return;
+                }
 
                 setUser(null);
-                router.replace("/login");
-            })
-            .finally(() => {
-                if (!mounted) return;
+            } finally {
+                if (cancelled) {
+                    return;
+                }
 
                 setLoading(false);
-            });
+            }
+        }
+
+        void loadUser();
 
         return () => {
-            mounted = false;
+            cancelled = true;
         };
-    }, [router]);
+    }, []);
 
     return (
         <AuthContext.Provider
@@ -105,7 +102,7 @@ export function useAuth() {
 
     if (!context) {
         throw new Error(
-            "useAuth deve ser usado dentro de AuthProvider"
+            "useAuth deve ser usado dentro de AuthProvider",
         );
     }
 

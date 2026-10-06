@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 
-import { AuthProvider } from "@/providers/auth-context";
 import { DashboardAppointmentProvider } from "@/providers/dashboard-appointment-context";
 import { DashboardMenuProvider } from "@/providers/dashboard-menu-context";
 
@@ -14,23 +13,21 @@ export function DashboardShell({
     children: ReactNode;
 }) {
     return (
-        <AuthProvider>
-            <DashboardMenuProvider>
-                <DashboardAppointmentProvider>
-                <>
-                    <div className="min-h-screen bg-[#050505] text-white">
-                    <DashboardSidebar />
-                    <main className="min-h-screen md:pl-64">
-                        <div className="mx-auto w-full max-w-7xl px-4 py-5 pb-24 md:px-8 md:py-8 md:pb-8">
-                            <MobileBottomNav />
-                            <MobileDashboardHeader />
-                            {children}
-                        </div>
-                    </main>
+        <DashboardMenuProvider>
+            <DashboardAppointmentProvider>
+            <>
+                <div className="min-h-screen bg-[#050505] text-white">
+                <DashboardSidebar />
+                <main className="min-h-screen md:pl-64">
+                    <div className="mx-auto w-full max-w-7xl px-4 py-5 pb-24 md:px-8 md:py-8 md:pb-8">
+                        <MobileBottomNav />
+                        <MobileDashboardHeader />
+                        {children}
                     </div>
-                </>
-                </DashboardAppointmentProvider>
-            </DashboardMenuProvider>
-        </AuthProvider>
+                </main>
+                </div>
+            </>
+            </DashboardAppointmentProvider>
+        </DashboardMenuProvider>
     );
-    }
+}
