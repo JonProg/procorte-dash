@@ -3,6 +3,7 @@ import { Poppins } from "next/font/google";
 import { QueryProvider } from "../providers/query-provider";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
+import { AuthProvider } from "@/providers/auth-context";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -24,7 +25,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <QueryProvider>
-          {children}
+          <AuthProvider>
+              {children}
+          </AuthProvider>
           <Toaster
               theme="dark"
               richColors
