@@ -107,6 +107,7 @@ function formatDate(
         {
             day: "numeric",
             month: "long",
+            timeZone: "UTC",
         },
     ).format(
         new Date(
@@ -428,6 +429,7 @@ function formatMonth(
         {
             month: "long",
             year: "numeric",
+            timeZone: "UTC",
         },
     ).format(
         new Date(
