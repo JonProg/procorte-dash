@@ -3,24 +3,19 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-
 import {
     Copy,
     ExternalLink,
 } from "lucide-react";
-
 import { api } from "@/lib/api";
 import { useAuth } from "@/providers/auth-context";
-
 import { DashboardHeader } from "@/components/dashboard/dashboard-header";
 import { WelcomeCard } from "@/components/dashboard/welcome-card";
 import { MetricCards } from "@/components/dashboard/metric-cards";
 import { UpcomingAppointments } from "@/components/dashboard/upcoming-appointments";
 import { QuickActions } from "@/components/dashboard/quick-actions";
-
 import { NewAppointmentDialog } from "@/components/dashboard/new-appointment/new-appointment-dialog";
 import { ServiceFormDialog } from "@/components/services/service-form-dialog";
-
 import type { Service } from "@/components/services/service-types";
 import { isAxiosError } from "axios";
 import { Button } from "@/components/ui/button";
@@ -32,7 +27,8 @@ interface BarbershopProfile {
 }
 
 export default function HomePage() {
-    const { user, loading: authLoading } = useAuth();
+    const { user } = useAuth();
+
     const router = useRouter();
 
     const [
@@ -60,10 +56,13 @@ export default function HomePage() {
         setBarbershopLoading,
     ] = useState(true);
 
-    const [copying, setCopying] = useState(false);
+    const [
+        copying,
+        setCopying,
+    ] = useState(false);
 
     useEffect(() => {
-        if (authLoading || !user) {
+        if (!user) {
             return;
         }
 
@@ -73,20 +72,22 @@ export default function HomePage() {
             try {
                 setBarbershopLoading(true);
 
-                const response = await api.get<BarbershopProfile>(
-                    "/barbershops/profile",
-                );
+                const response =
+                    await api.get<BarbershopProfile>(
+                        "/barbershops/profile",
+                    );
 
                 if (!cancelled) {
-                    setBarbershop(response.data);
+                    setBarbershop(
+                        response.data,
+                    );
                 }
             } catch (error) {
                 if (
                     isAxiosError(error) &&
                     error.response?.status === 404
                 ) {
-                    router.replace("/setup",);
-
+                    router.replace("/setup");
                     return;
                 }
 
@@ -109,9 +110,18 @@ export default function HomePage() {
         return () => {
             cancelled = true;
         };
-    }, [authLoading, router, user]);
+    }, [router, user]);
 
     async function handleCopyLink() {
+        if (!barbershop) {
+            return;
+        }
+
+        const publicUrl =
+            typeof window !== "undefined"
+                ? `${window.location.origin}/${barbershop.slug}`
+                : `/${barbershop.slug}`;
+
         try {
             setCopying(true);
 
@@ -148,7 +158,9 @@ export default function HomePage() {
                     },
                 );
 
-                toast.success("Serviço atualizado");
+                toast.success(
+                    "Serviço atualizado",
+                );
             } else {
                 await api.post(
                     "/services",
@@ -161,7 +173,9 @@ export default function HomePage() {
                     },
                 );
 
-                toast.success("Serviço criado");
+                toast.success(
+                    "Serviço criado",
+                );
             }
 
             setServiceDialogOpen(false);
@@ -180,10 +194,7 @@ export default function HomePage() {
         }
     }
 
-    if (
-        authLoading ||
-        barbershopLoading
-    ) {
+    if (barbershopLoading) {
         return (
             <div className="flex min-h-screen items-center justify-center bg-[#050505] text-white">
                 Carregando...
@@ -203,7 +214,6 @@ export default function HomePage() {
     return (
         <>
             <div className="space-y-6">
-
                 {/* Desktop */}
                 <DashboardHeader
                     publicUrl={publicUrl}
@@ -214,7 +224,9 @@ export default function HomePage() {
                     <Button
                         type="button"
                         variant="outline"
-                        onClick={handleCopyLink}
+                        onClick={
+                            handleCopyLink
+                        }
                         disabled={copying}
                         className="
                             h-10
@@ -257,7 +269,10 @@ export default function HomePage() {
                             hover:bg-emerald-400
                         "
                     >
-                        <ExternalLink size={15} />
+                        <ExternalLink
+                            size={15}
+                        />
+
                         Ver Meu Site
                     </a>
                 </div>
@@ -269,11 +284,18 @@ export default function HomePage() {
                 <section>
                     <QuickActions
                         onNewAppointment={() =>
-                            setAppointmentDialogOpen(true)
+                            setAppointmentDialogOpen(
+                                true,
+                            )
                         }
                         onNewService={() => {
-                            setSelectedService(null);
-                            setServiceDialogOpen(true);
+                            setSelectedService(
+                                null,
+                            );
+
+                            setServiceDialogOpen(
+                                true,
+                            );
                         }}
                         onViewAppointments={() =>
                             router.push(
@@ -293,7 +315,9 @@ export default function HomePage() {
             </div>
 
             <NewAppointmentDialog
-                open={appointmentDialogOpen}
+                open={
+                    appointmentDialogOpen
+                }
                 onOpenChange={
                     setAppointmentDialogOpen
                 }
@@ -302,14 +326,20 @@ export default function HomePage() {
             <ServiceFormDialog
                 open={serviceDialogOpen}
                 onOpenChange={(open) => {
-                    setServiceDialogOpen(open);
+                    setServiceDialogOpen(
+                        open,
+                    );
 
                     if (!open) {
-                        setSelectedService(null);
+                        setSelectedService(
+                            null,
+                        );
                     }
                 }}
                 service={selectedService}
-                onSubmit={handleSubmitService}
+                onSubmit={
+                    handleSubmitService
+                }
             />
         </>
     );

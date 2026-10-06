@@ -24,9 +24,10 @@ interface AuthContextData {
     refreshUser: () => Promise<void>;
 }
 
-const AuthContext = createContext<AuthContextData | undefined>(
-    undefined,
-);
+const AuthContext =
+    createContext<
+        AuthContextData | undefined
+    >(undefined);
 
 interface AuthProviderProps {
     children: ReactNode;
@@ -35,12 +36,18 @@ interface AuthProviderProps {
 export function AuthProvider({
     children,
 }: AuthProviderProps) {
-    const [user, setUser] = useState<User | null>(null);
-    const [loading, setLoading] = useState(true);
+    const [user, setUser] =
+        useState<User | null>(null);
 
-    const refreshUser = async () => {
+    const [loading, setLoading] =
+        useState(true);
+
+    async function refreshUser() {
         try {
-            const response = await api.get<User>("/auth/me");
+            const response =
+                await api.get<User>(
+                    "/auth/me",
+                );
 
             setUser(response.data);
         } catch {
@@ -48,14 +55,17 @@ export function AuthProvider({
         } finally {
             setLoading(false);
         }
-    };
+    }
 
     useEffect(() => {
         let cancelled = false;
 
         async function loadUser() {
             try {
-                const response = await api.get<User>("/auth/me");
+                const response =
+                    await api.get<User>(
+                        "/auth/me",
+                    );
 
                 if (cancelled) {
                     return;
@@ -98,7 +108,8 @@ export function AuthProvider({
 }
 
 export function useAuth() {
-    const context = useContext(AuthContext);
+    const context =
+        useContext(AuthContext);
 
     if (!context) {
         throw new Error(
