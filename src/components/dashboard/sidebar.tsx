@@ -1,9 +1,8 @@
 "use client";
 
-import {
-    useState,
-} from "react";
+import { useState } from "react";
 
+import Image from "next/image";
 import Link from "next/link";
 
 import {
@@ -23,21 +22,13 @@ import {
     X,
 } from "lucide-react";
 
-import {
-    toast,
-} from "sonner";
+import { toast } from "sonner";
 
-import {
-    Button,
-} from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 
-import {
-    api,
-} from "@/lib/api";
+import { api } from "@/lib/api";
 
-import {
-    useDashboardMenu,
-} from "@/providers/dashboard-menu-context";
+import { useDashboardMenu } from "@/providers/dashboard-menu-context";
 
 export function DashboardSidebar() {
     const pathname = usePathname();
@@ -150,94 +141,117 @@ export function DashboardSidebar() {
             {/* ================================================= */}
             {/* DESKTOP */}
             {/* ================================================= */}
-            <aside className="fixed inset-y-0 left-0 hidden w-64 border-r border-neutral-900 bg-[#080808] md:flex md:flex-col">
+
+            <aside
+                className="
+                    fixed
+                    inset-y-0
+                    left-0
+                    hidden
+                    w-64
+                    border-r
+                    border-border
+                    bg-secondary
+                    md:flex
+                    md:flex-col
+                "
+            >
                 <SidebarContent
                     pathname={pathname}
                     navigation={navigation}
-                    onLogout={
-                        handleLogout
-                    }
-                    loggingOut={
-                        loggingOut
-                    }
+                    onLogout={handleLogout}
+                    loggingOut={loggingOut}
                 />
             </aside>
 
             {/* ================================================= */}
             {/* MOBILE OVERLAY */}
             {/* ================================================= */}
+
             {mobileMenuOpen && (
                 <div className="fixed inset-0 z-100 md:hidden">
+
                     {/* Fundo */}
+
                     <button
                         type="button"
                         aria-label="Fechar menu"
-                        onClick={
-                            closeMobileMenu
-                        }
-                        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+                        onClick={closeMobileMenu}
+                        className="
+                            absolute
+                            inset-0
+                            bg-black/70
+                            backdrop-blur-sm
+                        "
                     />
 
                     {/* Drawer */}
-                    <aside className="relative z-10 flex h-full w-71.25 flex-col border-r border-neutral-800 bg-[#080808] shadow-2xl">
+
+                    <aside
+                        className="
+                            relative
+                            z-10
+                            flex
+                            h-full
+                            w-71.25
+                            flex-col
+                            border-r
+                            border-border
+                            bg-secondary
+                            shadow-2xl
+                        "
+                    >
+
                         {/* Header */}
-                        <div className="flex h-20 items-center justify-between border-b border-neutral-900 px-5">
-                            <div className="flex items-center gap-3">
-                                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-black">
-                                    <Scissors
-                                        size={
-                                            18
-                                        }
-                                    />
-                                </div>
 
-                                <div>
-                                    <p className="font-bold">
-                                        MeuCorte
-                                    </p>
-
-                                    <p className="text-xs text-neutral-500">
-                                        Painel da barbearia
-                                    </p>
-                                </div>
-                            </div>
+                        <div
+                            className="
+                                flex
+                                h-20
+                                items-center
+                                justify-between
+                                border-b
+                                border-border
+                                px-5
+                            "
+                        >
+                            <Brand />
 
                             <Button
                                 type="button"
                                 variant="ghost"
                                 size="icon"
-                                onClick={
-                                    closeMobileMenu
-                                }
-                                className="h-10 w-10 rounded-xl text-neutral-500 hover:bg-neutral-900 hover:text-white"
+                                onClick={closeMobileMenu}
+                                className="
+                                    h-10
+                                    w-10
+                                    rounded-xl
+                                    text-muted-foreground
+                                    hover:bg-card-hover
+                                    hover:text-foreground
+                                "
                             >
-                                <X
-                                    size={
-                                        20
-                                    }
-                                />
+                                <X size={20} />
                             </Button>
                         </div>
 
                         {/* Navegação */}
-                        <nav className="flex-1 space-y-1 overflow-y-auto p-4">
+
+                        <nav
+                            className="
+                                flex-1
+                                space-y-1
+                                overflow-y-auto
+                                p-4
+                            "
+                        >
                             {navigation.map(
-                                (
-                                    item,
-                                ) => (
+                                (item) => (
                                     <SidebarItem
-                                        key={
-                                            item.href
-                                        }
-                                        href={
-                                            item.href
-                                        }
-                                        icon={
-                                            item.icon
-                                        }
-                                        label={
-                                            item.label
-                                        }
+                                        key={item.href}
+                                        href={item.href}
+                                        icon={item.icon}
+                                        label={item.label}
                                         active={isActive(
                                             pathname,
                                             item.href,
@@ -251,20 +265,51 @@ export function DashboardSidebar() {
                         </nav>
 
                         {/* Rodapé */}
+
                         <SidebarFooter
-                            onLogout={
-                                handleLogout
-                            }
-                            loggingOut={
-                                loggingOut
-                            }
+                            onLogout={handleLogout}
+                            loggingOut={loggingOut}
                         />
+
                     </aside>
                 </div>
             )}
         </>
     );
 }
+
+/* ================================================= */
+/* BRAND */
+/* ================================================= */
+
+function Brand() {
+    return (
+        <div className="flex items-center gap-3">
+            <Image
+                src="/icon.png"
+                alt="ProCorte"
+                width={30}
+                height={30}
+                className="h-10 w-10 object-contain"
+                priority
+            />
+
+            <div>
+                <p className="font-semibold text-foreground">
+                    ProCorte
+                </p>
+
+                <p className="text-xs text-muted-foreground">
+                    Painel da barbearia
+                </p>
+            </div>
+        </div>
+    );
+}
+
+/* ================================================= */
+/* DESKTOP CONTENT */
+/* ================================================= */
 
 function SidebarContent({
     pathname,
@@ -287,41 +332,38 @@ function SidebarContent({
     return (
         <>
             {/* Logo */}
-            <div className="flex h-20 items-center gap-3 border-b border-neutral-900 px-6">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-black">
-                    <Scissors
-                        size={18}
-                    />
-                </div>
 
-                <div>
-                    <p className="font-bold">
-                        MeuCorte
-                    </p>
-
-                    <p className="text-xs text-neutral-500">
-                        Painel da barbearia
-                    </p>
-                </div>
+            <div
+                className="
+                    flex
+                    h-20
+                    items-center
+                    gap-3
+                    border-b
+                    border-border
+                    px-6
+                "
+            >
+                <Brand />
             </div>
 
             {/* Menu */}
-            <nav className="flex-1 space-y-1 p-4">
+
+            <nav
+                className="
+                    flex-1
+                    space-y-1
+                    overflow-y-auto
+                    p-4
+                "
+            >
                 {navigation.map(
                     (item) => (
                         <SidebarItem
-                            key={
-                                item.href
-                            }
-                            href={
-                                item.href
-                            }
-                            icon={
-                                item.icon
-                            }
-                            label={
-                                item.label
-                            }
+                            key={item.href}
+                            href={item.href}
+                            icon={item.icon}
+                            label={item.label}
                             active={isActive(
                                 pathname,
                                 item.href,
@@ -332,17 +374,18 @@ function SidebarContent({
             </nav>
 
             {/* Rodapé */}
+
             <SidebarFooter
-                onLogout={
-                    onLogout
-                }
-                loggingOut={
-                    loggingOut
-                }
+                onLogout={onLogout}
+                loggingOut={loggingOut}
             />
         </>
     );
 }
+
+/* ================================================= */
+/* FOOTER */
+/* ================================================= */
 
 function SidebarFooter({
     onLogout,
@@ -352,35 +395,52 @@ function SidebarFooter({
     loggingOut: boolean;
 }) {
     return (
-        <div className="border-t border-neutral-900 p-4">
-            <div className="mb-3 rounded-xl border border-neutral-900 bg-neutral-950 p-3">
-                <p className="text-sm font-semibold">
+        <div
+            className="
+                border-t
+                border-border
+                p-4
+            "
+        >
+
+            {/* Plano */}
+
+            <div
+                className="
+                    mb-3
+                    rounded-xl
+                    border
+                    border-border
+                    bg-card
+                    p-3
+                "
+            >
+                <p className="text-sm font-medium text-foreground">
                     Barbearia
                 </p>
 
-                <p className="mt-1 text-xs text-neutral-500">
+                <p className="mt-1 text-xs text-muted-foreground">
                     Plano profissional
                 </p>
             </div>
 
+            {/* Logout */}
+
             <Button
                 type="button"
                 variant="ghost"
-                onClick={
-                    onLogout
-                }
-                disabled={
-                    loggingOut
-                }
+                onClick={onLogout}
+                disabled={loggingOut}
                 className="
                     w-full
                     justify-start
                     gap-3
-                    text-neutral-500
+                    font-normal
+                    text-muted-foreground
                     transition-colors
 
-                    hover:bg-red-500
-                    hover:text-white
+                    hover:bg-destructive/10
+                    hover:text-destructive
 
                     disabled:cursor-not-allowed
                     disabled:opacity-60
@@ -392,9 +452,7 @@ function SidebarFooter({
                         className="animate-spin"
                     />
                 ) : (
-                    <LogOut
-                        size={17}
-                    />
+                    <LogOut size={17} />
                 )}
 
                 {loggingOut
@@ -405,6 +463,10 @@ function SidebarFooter({
     );
 }
 
+/* ================================================= */
+/* ACTIVE ROUTE */
+/* ================================================= */
+
 function isActive(
     pathname: string,
     href: string,
@@ -413,10 +475,12 @@ function isActive(
         return pathname === href;
     }
 
-    return pathname.startsWith(
-        href,
-    );
+    return pathname.startsWith(href);
 }
+
+/* ================================================= */
+/* SIDEBAR ITEM */
+/* ================================================= */
 
 function SidebarItem({
     href,
@@ -436,6 +500,7 @@ function SidebarItem({
             href={href}
             onClick={onClick}
             className={`
+                group
                 flex
                 w-full
                 items-center
@@ -444,18 +509,57 @@ function SidebarItem({
                 px-3
                 py-3
                 text-sm
-                transition
+                font-normal
+                transition-all
+                duration-200
 
                 ${
                     active
-                        ? "bg-white font-semibold text-black"
-                        : "text-neutral-400 hover:bg-neutral-900 hover:text-white"
+                        ? `
+                            bg-(--selected)
+                            text-primary-light
+                        `
+                        : `
+                            text-muted-foreground
+                            hover:bg-card-hover
+                            hover:text-foreground
+                        `
                 }
             `}
         >
-            {icon}
+            <span
+                className={`
+                    flex
+                    items-center
+                    justify-center
+                    transition-colors
+                    duration-200
 
-            {label}
+                    ${
+                        active
+                            ? "text-primary"
+                            : "text-muted-foreground group-hover:text-foreground"
+                    }
+                `}
+            >
+                {icon}
+            </span>
+
+            <span>
+                {label}
+            </span>
+
+            {active && (
+                <span
+                    className="
+                        ml-auto
+                        h-1.5
+                        w-1.5
+                        rounded-full
+                        bg-primary
+                    "
+                />
+            )}
         </Link>
     );
 }

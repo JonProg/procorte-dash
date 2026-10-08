@@ -14,7 +14,6 @@ import {
 } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
-
 import { api } from "@/lib/api";
 
 interface AppointmentService {
@@ -48,22 +47,15 @@ interface Metric {
     icon: typeof CalendarDays;
 }
 
-const CACHE_KEY =
-    "meucorte-dashboard-metrics";
-
+const CACHE_KEY = "meucorte-dashboard-metrics";
 const CACHE_TIME = 40 * 1000;
 
-function formatCurrency(
-    value: number,
-) {
-    return new Intl.NumberFormat(
-        "pt-BR",
-        {
-            style: "currency",
-            currency: "BRL",
-            maximumFractionDigits: 2,
-        },
-    ).format(value);
+function formatCurrency(value: number) {
+    return new Intl.NumberFormat("pt-BR", {
+        style: "currency",
+        currency: "BRL",
+        maximumFractionDigits: 2,
+    }).format(value);
 }
 
 function isToday(date: string) {
@@ -71,12 +63,9 @@ function isToday(date: string) {
     const today = new Date();
 
     return (
-        value.getFullYear() ===
-            today.getFullYear() &&
-        value.getMonth() ===
-            today.getMonth() &&
-        value.getDate() ===
-            today.getDate()
+        value.getFullYear() === today.getFullYear() &&
+        value.getMonth() === today.getMonth() &&
+        value.getDate() === today.getDate()
     );
 }
 
@@ -86,9 +75,7 @@ function getAppointmentValue(
     return appointment.services.reduce(
         (total, service) =>
             total +
-            Number(
-                service.servicePriceSnapshot,
-            ),
+            Number(service.servicePriceSnapshot),
         0,
     );
 }
@@ -121,26 +108,19 @@ function getInitialMetrics(): Metric[] {
         },
     ];
 
-    if (
-        typeof window ===
-        "undefined"
-    ) {
+    if (typeof window === "undefined") {
         return fallback;
     }
 
     try {
         const cached =
-            sessionStorage.getItem(
-                CACHE_KEY,
-            );
+            sessionStorage.getItem(CACHE_KEY);
 
         if (!cached) {
             return fallback;
         }
 
-        const parsed = JSON.parse(
-            cached,
-        ) as {
+        const parsed = JSON.parse(cached) as {
             timestamp: number;
             metrics: {
                 label: string;
@@ -150,8 +130,7 @@ function getInitialMetrics(): Metric[] {
         };
 
         if (
-            Date.now() -
-                parsed.timestamp >
+            Date.now() - parsed.timestamp >
             CACHE_TIME
         ) {
             return fallback;
@@ -207,11 +186,9 @@ export function MetricCards() {
                     api.get<Appointment[]>(
                         "/appointments",
                     ),
-
                     api.get<Customer[]>(
                         "/customers",
                     ),
-
                     api.get<Service[]>(
                         "/services",
                     ),
@@ -268,60 +245,48 @@ export function MetricCards() {
                             service.active,
                     );
 
-                const nextMetrics: Metric[] =
-                    [
-                        {
-                            label:
-                                "Agendamentos",
-                            value: String(
-                                todayAppointments.length,
+                const nextMetrics: Metric[] = [
+                    {
+                        label: "Agendamentos",
+                        value: String(
+                            todayAppointments.length,
+                        ),
+                        description: "Hoje",
+                        icon: CalendarDays,
+                    },
+                    {
+                        label: "Clientes",
+                        value: String(
+                            customers.length,
+                        ),
+                        description: "Cadastrados",
+                        icon: Users,
+                    },
+                    {
+                        label: "Faturamento",
+                        value:
+                            formatCurrency(
+                                todayRevenue,
                             ),
-                            description:
-                                "Hoje",
-                            icon: CalendarDays,
-                        },
-                        {
-                            label:
-                                "Clientes",
-                            value: String(
-                                customers.length,
-                            ),
-                            description:
-                                "Cadastrados",
-                            icon: Users,
-                        },
-                        {
-                            label:
-                                "Faturamento",
-                            value:
-                                formatCurrency(
-                                    todayRevenue,
-                                ),
-                            description:
-                                "Hoje",
-                            icon: Wallet,
-                        },
-                        {
-                            label:
-                                "Serviços",
-                            value: String(
-                                activeServices.length,
-                            ),
-                            description:
-                                "Ativos",
-                            icon: Scissors,
-                        },
-                    ];
+                        description: "Hoje",
+                        icon: Wallet,
+                    },
+                    {
+                        label: "Serviços",
+                        value: String(
+                            activeServices.length,
+                        ),
+                        description: "Ativos",
+                        icon: Scissors,
+                    },
+                ];
 
-                setMetrics(
-                    nextMetrics,
-                );
+                setMetrics(nextMetrics);
 
                 sessionStorage.setItem(
                     CACHE_KEY,
                     JSON.stringify({
-                        timestamp:
-                            Date.now(),
+                        timestamp: Date.now(),
                         metrics:
                             nextMetrics.map(
                                 ({
@@ -358,27 +323,28 @@ export function MetricCards() {
     return (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             {metrics.map((metric) => {
-                const Icon =
-                    metric.icon;
+                const Icon = metric.icon;
 
                 return (
                     <Card
-                        key={
-                            metric.label
-                        }
+                        key={metric.label}
                         className="
+                            group
                             relative
                             overflow-hidden
                             border
-                            border-neutral-800
-                            bg-[#0b0b0b]
+                            border-border
+                            bg-card
                             p-4
                             transition-all
                             duration-200
-                            hover:border-emerald-700
+                            hover:border-primary-hover
+                            hover:bg-card-hover
+                            hover:cursor-pointer
                         "
                     >
                         <div className="flex items-start justify-between">
+                            {/* Ícone */}
                             <div
                                 className="
                                     flex
@@ -387,48 +353,63 @@ export function MetricCards() {
                                     items-center
                                     justify-center
                                     rounded-xl
-                                    bg-neutral-900
-                                    text-neutral-300
+                                    bg-primary/10
+                                    text-primary
+                                    transition-colors
+                                    duration-200
+                                    group-hover:bg-primary/15
                                 "
                             >
-                                <Icon
-                                    size={
-                                        18
-                                    }
-                                />
+                                <Icon size={18} />
                             </div>
 
+                            {/* Seta */}
                             <ArrowUpRight
-                                size={
-                                    15
-                                }
-                                className="text-neutral-600"
+                                size={15}
+                                className="
+                                    text-muted-foreground
+                                    transition-colors
+                                    duration-200
+                                    group-hover:text-primary
+                                "
                             />
                         </div>
 
+                        {/* Valor */}
                         <div className="mt-4">
                             <p className="text-xs font-medium text-muted-foreground">
-                                {
-                                    metric.label
-                                }
+                                {metric.label}
                             </p>
 
-                            <p className="mt-1 text-2xl font-bold tracking-tight text-white">
+                            <p
+                                className="
+                                    mt-1
+                                    text-2xl
+                                    font-bold
+                                    tracking-tight
+                                    text-foreground
+                                "
+                            >
                                 {loading &&
-                                metric.value ===
-                                    "—"
+                                metric.value === "—"
                                     ? "..."
                                     : metric.value}
                             </p>
                         </div>
 
+                        {/* Descrição */}
                         <div className="mt-3 flex items-center gap-1.5">
-                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                            <span
+                                className="
+                                    h-1.5
+                                    w-1.5
+                                    rounded-full
+                                    bg-primary
+                                "
+                            />
 
                             <span className="text-[11px] text-muted-foreground">
-                                {
-                                    metric.description
-                                }
+                                {metric.description}
                             </span>
                         </div>
                     </Card>

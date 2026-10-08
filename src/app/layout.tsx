@@ -13,7 +13,7 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: "MeuCorte",
+  title: "ProCorte",
   description: "Dashboard para barbearias",
 };
 

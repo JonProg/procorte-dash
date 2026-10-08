@@ -86,8 +86,7 @@ export default async function PublicBarbershopPage({
         notFound();
     }
 
-    const barbershop =
-        (await response.json()) as PublicBarbershop;
+    const barbershop = (await response.json()) as PublicBarbershop;
 
     const workingHours =
         formatWorkingHours(
@@ -146,7 +145,7 @@ export default async function PublicBarbershopPage({
             </section>
 
             {/* Serviços */}
-            <section className="mt-10 sm:mt-14">
+            <section className="mt-8 sm:mt-10">
             <div className="mb-6 sm:mb-8">
                 <p className="mb-2 text-[11px] font-medium uppercase tracking-[0.16em] text-emerald-400">
                 Nossos serviços

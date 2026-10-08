@@ -1,8 +1,6 @@
 "use client";
 
-import {
-    useState,
-} from "react";
+import { useState } from "react";
 
 import {
     Edit3,
@@ -27,14 +25,8 @@ import {
 
 interface ServiceCardProps {
     service: Service;
-
-    onEdit: (
-        service: Service,
-    ) => void;
-
-    onDelete: (
-        service: Service,
-    ) => void;
+    onEdit: (service: Service) => void;
+    onDelete: (service: Service) => void;
 }
 
 export function ServiceCard({
@@ -42,17 +34,11 @@ export function ServiceCard({
     onEdit,
     onDelete,
 }: ServiceCardProps) {
-    const [
-        imageLoading,
-        setImageLoading,
-    ] = useState(
+    const [imageLoading, setImageLoading] = useState(
         Boolean(service.imageUrl),
     );
 
-    const [
-        imageError,
-        setImageError,
-    ] = useState(false);
+    const [imageError, setImageError] = useState(false);
 
     return (
         <div
@@ -60,18 +46,30 @@ export function ServiceCard({
                 overflow-hidden
                 rounded-2xl
                 border
-                border-neutral-900
-                bg-[#090909]
-                transition
-                hover:border-neutral-800
+                border-border
+                bg-card
+                transition-all
+                duration-200
+                hover:border-primary
+                hover:bg-card-hover
+                hover:cursor-pointer
             "
         >
             {/* Imagem */}
-            <div className="relative h-48 w-full overflow-hidden bg-neutral-950">
-                {service.imageUrl &&
-                !imageError ? (
+
+            <div
+                className="
+                    relative
+                    h-48
+                    w-full
+                    overflow-hidden
+                    bg-secondary
+                "
+            >
+                {service.imageUrl && !imageError ? (
                     <>
                         {/* Loading */}
+
                         {imageLoading && (
                             <div
                                 className="
@@ -79,7 +77,7 @@ export function ServiceCard({
                                     inset-0
                                     z-10
                                     animate-pulse
-                                    bg-neutral-900
+                                    bg-secondary
                                 "
                             >
                                 <div
@@ -88,7 +86,7 @@ export function ServiceCard({
                                         inset-0
                                         bg-linear-to-r
                                         from-transparent
-                                        via-neutral-800/40
+                                        via-card-hover/60
                                         to-transparent
                                     "
                                 />
@@ -113,18 +111,11 @@ export function ServiceCard({
                                 hover:scale-105
                             "
                             onLoad={() =>
-                                setImageLoading(
-                                    false,
-                                )
+                                setImageLoading(false)
                             }
                             onError={() => {
-                                setImageLoading(
-                                    false,
-                                );
-
-                                setImageError(
-                                    true,
-                                );
+                                setImageLoading(false);
+                                setImageError(true);
                             }}
                         />
                     </>
@@ -137,18 +128,19 @@ export function ServiceCard({
                             items-center
                             justify-center
                             bg-linear-to-br
-                            from-neutral-900
-                            to-black
+                            from-secondary
+                            to-background
                         "
                     >
                         <ImageIcon
                             size={40}
-                            className="text-neutral-700"
+                            className="text-muted-foreground"
                         />
                     </div>
                 )}
 
                 {/* Menu */}
+
                 <div className="absolute right-3 top-3 z-20">
                     <DropdownMenu>
                         <DropdownMenuTrigger
@@ -160,66 +152,53 @@ export function ServiceCard({
                                 justify-center
                                 rounded-xl
                                 border
-                                border-white/10
-                                bg-black/70
-                                text-neutral-400
+                                border-border
+                                bg-background/80
+                                text-muted-foreground
                                 backdrop-blur
-                                transition
-                                hover:text-white
+                                transition-colors
+                                hover:border-primary
+                                hover:bg-background
+                                hover:text-foreground
                             "
                         >
-                            <MoreHorizontal
-                                size={18}
-                            />
+                            <MoreHorizontal size={18} />
                         </DropdownMenuTrigger>
 
                         <DropdownMenuContent
                             align="end"
                             className="
                                 w-44
-                                border-neutral-800
-                                bg-[#101010]
-                                text-white
+                                border-border
+                                bg-card
+                                text-foreground
                             "
                         >
                             <DropdownMenuItem
-                                onClick={() =>
-                                    onEdit(
-                                        service,
-                                    )
-                                }
+                                onClick={() => onEdit(service)}
                                 className="
                                     cursor-pointer
-                                    focus:bg-neutral-900
-                                    focus:text-white
+                                    text-foreground
+                                    focus:bg-card-hover
+                                    focus:text-primary
                                 "
                             >
-                                <Edit3
-                                    size={16}
-                                />
-
+                                <Edit3 size={16} />
                                 Editar
                             </DropdownMenuItem>
 
-                            <DropdownMenuSeparator className="bg-neutral-800" />
+                            <DropdownMenuSeparator className="bg-border" />
 
                             <DropdownMenuItem
-                                onClick={() =>
-                                    onDelete(
-                                        service,
-                                    )
-                                }
+                                onClick={() => onDelete(service)}
                                 className="
                                     cursor-pointer
-                                    text-red-400
-                                    focus:bg-red-500/10
-                                    focus:text-red-400
+                                    text-destructive
+                                    focus:bg-destructive/10
+                                    focus:text-destructive
                                 "
                             >
-                                <Trash2
-                                    size={16}
-                                />
-
+                                <Trash2 size={16} />
                                 Excluir
                             </DropdownMenuItem>
                         </DropdownMenuContent>
@@ -228,18 +207,32 @@ export function ServiceCard({
             </div>
 
             {/* Conteúdo */}
+
             <div className="p-5">
                 <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                        <h3 className="truncate text-base font-semibold text-white">
+                        <h3
+                            className="
+                                truncate
+                                text-base
+                                font-semibold
+                                text-foreground
+                            "
+                        >
                             {service.name}
                         </h3>
 
                         {service.description && (
-                            <p className="mt-1 line-clamp-2 text-sm leading-5 text-neutral-500">
-                                {
-                                    service.description
-                                }
+                            <p
+                                className="
+                                    mt-1
+                                    line-clamp-2
+                                    text-sm
+                                    leading-5
+                                    text-muted-foreground
+                                "
+                            >
+                                {service.description}
                             </p>
                         )}
                     </div>
@@ -247,42 +240,70 @@ export function ServiceCard({
                     <Badge
                         className={
                             service.active
-                                ? "shrink-0 border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
-                                : "shrink-0 border-neutral-700 bg-neutral-900 text-neutral-500"
+                                ? `
+                                    shrink-0
+                                    border-success/30
+                                    bg-success/10
+                                    text-success
+                                `
+                                : `
+                                    shrink-0
+                                    border-border
+                                    bg-secondary
+                                    text-muted-foreground
+                                `
                         }
                     >
-                        {service.active
-                            ? "Ativo"
-                            : "Inativo"}
+                        {service.active ? "Ativo" : "Inativo"}
                     </Badge>
                 </div>
 
-                <div className="mt-5 flex items-end justify-between border-t border-neutral-900 pt-4">
+                <div
+                    className="
+                        mt-5
+                        flex
+                        items-end
+                        justify-between
+                        border-t
+                        border-border
+                        pt-4
+                    "
+                >
                     <div>
-                        <p className="text-xs text-neutral-600">
+                        <p className="text-xs text-muted-foreground">
                             Duração
                         </p>
 
-                        <p className="mt-1 text-sm font-medium text-neutral-300">
-                            {
-                                service.durationMinutes
-                            }{" "}
-                            minutos
+                        <p
+                            className="
+                                mt-1
+                                text-sm
+                                font-medium
+                                text-foreground
+                            "
+                        >
+                            {service.durationMinutes} minutos
                         </p>
                     </div>
 
                     <div className="text-right">
-                        <p className="text-xs text-neutral-600">
+                        <p className="text-xs text-muted-foreground">
                             Valor
                         </p>
 
-                        <p className="mt-1 text-lg font-bold text-emerald-400">
+                        <p
+                            className="
+                                mt-1
+                                text-lg
+                                font-bold
+                                text-success
+                            "
+                        >
                             {service.price.toLocaleString(
                                 "pt-BR",
                                 {
                                     style: "currency",
-                                    currency:
-                                        "BRL",
+                                    currency: "BRL",
                                 },
                             )}
                         </p>

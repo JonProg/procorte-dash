@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import { useEffect, useMemo, useState } from "react";
+
 import { toast } from "sonner";
 
 import { api } from "@/lib/api";
@@ -38,15 +39,15 @@ function formatPhone(phone: string) {
 
     if (digits.length === 11) {
         return `(${digits.slice(0, 2)}) ${digits.slice(
-        2,
-        7,
+            2,
+            7,
         )}-${digits.slice(7)}`;
     }
 
     if (digits.length === 10) {
         return `(${digits.slice(0, 2)}) ${digits.slice(
-        2,
-        6,
+            2,
+            6,
         )}-${digits.slice(6)}`;
     }
 
@@ -57,7 +58,8 @@ function formatCreatedAt(createdAt: string) {
     const created = new Date(createdAt);
     const now = new Date();
 
-    const diffMs = now.getTime() - created.getTime();
+    const diffMs =
+        now.getTime() - created.getTime();
 
     const diffDays = Math.floor(
         diffMs / (1000 * 60 * 60 * 24),
@@ -97,18 +99,39 @@ function isNewCustomer(createdAt: string) {
     return diffDays <= 30;
 }
 
-
 function getInitial(name: string) {
-  return name
-    .trim()
-    .charAt(0)
-    .toUpperCase();
+    return name
+        .trim()
+        .charAt(0)
+        .toUpperCase();
 }
 
 export default function CustomersPage() {
     const [customers, setCustomers] =
         useState<Customer[]>([]);
-    
+
+    const [loading, setLoading] =
+        useState(true);
+
+    const [
+        newCustomerOpen,
+        setNewCustomerOpen,
+    ] = useState(false);
+
+    const [search, setSearch] =
+        useState("");
+
+    const [filter, setFilter] =
+        useState<"ALL" | "ACTIVE" | "INACTIVE">(
+            "ALL",
+        );
+
+    const [deleteCustomer, setDeleteCustomer] =
+        useState<Customer | null>(null);
+
+    const [deleting, setDeleting] =
+        useState(false);
+
     async function handleToggleCustomer(
         customer: Customer,
     ) {
@@ -141,55 +164,38 @@ export default function CustomersPage() {
                     : "Cliente inativado",
             );
         } catch (error) {
+            console.error(
+                "Erro ao alterar status do cliente:",
+                error,
+            );
+
             toast.error(
-                `Não foi possível alterar o status do cliente. ${error}`,
+                "Não foi possível alterar o status do cliente.",
             );
         }
     }
 
-    const [loading, setLoading] =
-        useState(true);
-
-    const [
-        newCustomerOpen,
-        setNewCustomerOpen,
-    ] = useState(false);
-
-    const [search, setSearch] =
-        useState("");
-
-    const [filter, setFilter] =
-        useState<"ALL" | "ACTIVE" | "INACTIVE">(
-            "ALL",
-    );
-
-    const [deleteCustomer, setDeleteCustomer] =
-        useState<Customer | null>(null);
-
-    const [deleting, setDeleting] =
-        useState(false);
-
     async function loadCustomers() {
         try {
-        setLoading(true);
+            setLoading(true);
 
-        const response =
-            await api.get<Customer[]>(
-            "/customers",
+            const response =
+                await api.get<Customer[]>(
+                    "/customers",
+                );
+
+            setCustomers(response.data);
+        } catch (error) {
+            console.error(
+                "Erro ao carregar clientes:",
+                error,
             );
 
-        setCustomers(response.data);
-        } catch (error) {
-        console.error(
-            "Erro ao carregar clientes:",
-            error,
-        );
-
-        toast.error(
-            "Não foi possível carregar os clientes.",
-        );
+            toast.error(
+                "Não foi possível carregar os clientes.",
+            );
         } finally {
-        setLoading(false);
+            setLoading(false);
         }
     }
 
@@ -247,40 +253,40 @@ export default function CustomersPage() {
 
     async function handleDelete() {
         if (!deleteCustomer || deleting) {
-        return;
+            return;
         }
 
         try {
-        setDeleting(true);
+            setDeleting(true);
 
-        await api.delete(
-            `/customers/${deleteCustomer.id}`,
-        );
+            await api.delete(
+                `/customers/${deleteCustomer.id}`,
+            );
 
-        setCustomers((current) =>
-            current.filter(
-            (customer) =>
-                customer.id !==
-                deleteCustomer.id,
-            ),
-        );
+            setCustomers((current) =>
+                current.filter(
+                    (customer) =>
+                        customer.id !==
+                        deleteCustomer.id,
+                ),
+            );
 
-        toast.success(
-            "Cliente removido.",
-        );
+            toast.success(
+                "Cliente removido.",
+            );
 
-        setDeleteCustomer(null);
+            setDeleteCustomer(null);
         } catch (error) {
-        console.error(
-            "Erro ao excluir cliente:",
-            error,
-        );
+            console.error(
+                "Erro ao excluir cliente:",
+                error,
+            );
 
-        toast.error(
-            "Não foi possível excluir o cliente.",
-        );
+            toast.error(
+                "Não foi possível excluir o cliente.",
+            );
         } finally {
-        setDeleting(false);
+            setDeleting(false);
         }
     }
 
@@ -291,403 +297,792 @@ export default function CustomersPage() {
             ),
         ).length;
 
+    const activeCustomers =
+        customers.filter(
+            (customer) => customer.active,
+        ).length;
+
+    const inactiveCustomers =
+        customers.filter(
+            (customer) => !customer.active,
+        ).length;
+
     return (
         <div className="space-y-6">
-        {/* Header */}
-        <header className="flex flex-col gap-4 border-b border-neutral-900 pb-6 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400">
-                    <Users size={21} />
-                </div>
+            {/* ================================================= */}
+            {/* HEADER */}
+            {/* ================================================= */}
 
-                <div>
-                    <h1 className="text-2xl font-bold tracking-tight">
-                        Clientes
-                    </h1>
-
-                    <p className="text-[13px] text-muted-foreground">
-                        Gerencie sua carteira de clientes.
-                    </p>
-                </div>
-            </div>
-
-            <Button
-                type="button"
-                onClick={() =>
-                    setNewCustomerOpen(true)
-                }
+            <header
                 className="
-                    h-11
-                    w-full
-                    gap-2
-                    rounded-xl
-                    bg-emerald-500
-                    px-5
-                    text-sm
-                    font-semibold
-                    text-black
-                    hover:bg-emerald-400
-                    sm:w-auto
+                    flex
+                    flex-col
+                    gap-4
+                    border-b
+                    border-border
+                    pb-6
+                    sm:flex-row
+                    sm:items-center
+                    sm:justify-between
                 "
             >
-                <Plus size={17} />
-                Novo Cliente
-            </Button>
-        </header>
-
-        <NewCustomerDialog
-            open={newCustomerOpen}
-            onOpenChange={
-                setNewCustomerOpen
-            }
-            onCreated={(customer) => {
-                setCustomers(
-                    (current) => [
-                        customer,
-                        ...current,
-                    ],
-                );
-            }}
-        />
-
-        {/* Resumo */}
-        <section className="grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-2xl border border-neutral-900 bg-[#090909] p-5">
-            <p className="text-xs text-neutral-500">
-                Total de clientes
-            </p>
-
-            <p className="mt-3 text-2xl font-bold text-white">
-                {customers.length}
-            </p>
-            </div>
-
-            <div className="rounded-2xl border border-neutral-900 bg-[#090909] p-5">
-            <p className="text-xs text-neutral-500">
-                Novos
-            </p>
-
-            <p className="mt-3 text-2xl font-bold text-emerald-400">
-                {newCustomers}
-            </p>
-            </div>
-        </section>
-
-        {/* Busca + filtros */}
-        <section className="space-y-3">
-            <div className="flex h-12 items-center gap-3 rounded-2xl border border-neutral-900 bg-[#090909] px-4">
-            <Search
-                size={18}
-                className="shrink-0 text-neutral-500"
-            />
-
-            <input
-                type="text"
-                value={search}
-                onChange={(event) =>
-                setSearch(event.target.value)
-                }
-                placeholder="Buscar por nome ou telefone..."
-                className="
-                h-full
-                min-w-0
-                flex-1
-                bg-transparent
-                text-sm
-                text-white
-                outline-none
-                placeholder:text-neutral-600
-                "
-            />
-            </div>
-
-            <div className="flex gap-2 overflow-x-auto pb-1">
-                <button
-                    type="button"
-                    onClick={() =>
-                        setFilter("ALL")
-                    }
-                    className={`
-                    shrink-0
-                    rounded-full
-                    px-4
-                    py-2
-                    text-xs
-                    font-medium
-                    transition
-                    ${
-                        filter === "ALL"
-                        ? "bg-emerald-500 text-black"
-                        : "bg-neutral-900 text-neutral-400 hover:text-white"
-                    }
-                    `}
-                >
-                    Todos
-                    <span className="ml-2 opacity-70">
-                        {customers.length}
-                    </span>
-                </button>
-
-                <button
-                    type="button"
-                    onClick={() =>
-                        setFilter("ACTIVE")
-                    }
-                    className={`
-                        shrink-0
-                        rounded-full
-                        px-4
-                        py-2
-                        text-xs
-                        font-medium
-                        transition
-                    ${
-                        filter === "ACTIVE"
-                        ? "bg-emerald-500 text-black"
-                        : "bg-neutral-900 text-neutral-400 hover:text-white"
-                    }
-                    `}
-                >
-                    Ativos
-                    <span className="ml-2">
-                        {
-                            customers.filter(
-                                (customer) =>
-                                    customer.active,
-                            ).length
-                        }
-                    </span>
-                </button>
-
-                <button
-                    type="button"
-                    onClick={() =>
-                        setFilter("INACTIVE")
-                    }
-                    className={`
-                        shrink-0
-                        rounded-full
-                        px-4
-                        py-2
-                        text-xs
-                        font-medium
-                        transition
-                    ${
-                        filter === "INACTIVE"
-                        ? "bg-emerald-500 text-black"
-                        : "bg-neutral-900 text-neutral-400 hover:text-white"
-                    }
-                    `}
-                >
-                    Inativos
-                    <span className="ml-2">
-                        {
-                            customers.filter(
-                                (customer) =>
-                                    !customer.active,
-                            ).length
-                        }
-                    </span>
-                </button>
-            </div>
-        </section>
-
-        {/* Lista */}
-        <section>
-            {loading ? (
-            <div className="rounded-2xl border border-neutral-900 bg-[#090909] px-6 py-14 text-center">
-                <p className="text-sm text-neutral-400">
-                Carregando clientes...
-                </p>
-            </div>
-            ) : filteredCustomers.length ===
-            0 ? (
-            <div className="rounded-2xl border border-dashed border-neutral-900 bg-[#090909] px-6 py-14 text-center">
-                <Users
-                size={24}
-                className="mx-auto text-neutral-700"
-                />
-
-                <p className="mt-3 text-sm font-medium text-white">
-                Nenhum cliente encontrado
-                </p>
-
-                <p className="mt-1 text-xs text-neutral-600">
-                Tente alterar sua busca ou filtro.
-                </p>
-            </div>
-            ) : (
-            <div className="space-y-3">
-                {filteredCustomers.map(
-                (customer) => {
-                    return (
-                    <article
-                        key={customer.id}
+                <div className="flex items-center gap-3">
+                    <div
                         className="
-                        rounded-2xl
-                        border
-                        border-neutral-900
-                        bg-[#090909]
-                        p-4
-                        transition
-                        hover:border-neutral-800
-                        sm:p-5
+                            flex
+                            h-11
+                            w-11
+                            shrink-0
+                            items-center
+                            justify-center
+                            rounded-xl
+                            bg-primary/20
+                            text-primary
                         "
                     >
-                        <div className="flex items-center gap-3 sm:gap-4">
-                        {/* Avatar */}
-                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-sm font-semibold text-emerald-400">
-                            {getInitial(
-                            customer.name,
-                            )}
-                        </div>
+                        <Users size={21} />
+                    </div>
 
-                        {/* Dados */}
-                        <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-center gap-2">
-                            <h2 className="truncate text-sm font-semibold text-white">
-                                {customer.name}
-                            </h2>
+                    <div>
+                        <h1
+                            className="
+                                text-2xl
+                                font-semibold
+                                tracking-tight
+                                text-foreground
+                            "
+                        >
+                            Clientes
+                        </h1>
 
-                            {!customer.active && (
-                                <span className="rounded-full border border-red-500 bg-red-800 px-2 py-0.5 text-[10px] font-medium text-neutral-400">
-                                    Inativo
-                                </span>
-                            )}
-                            </div>
+                        <p className="text-[13px] text-muted-foreground">
+                            Gerencie sua carteira de clientes.
+                        </p>
+                    </div>
+                </div>
 
-                            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-500">
-                            <span>
-                                {formatPhone(
-                                customer.phone,
-                                )}
-                            </span>
+                <Button
+                    type="button"
+                    onClick={() =>
+                        setNewCustomerOpen(true)
+                    }
+                    className="
+                        h-11
+                        w-full
+                        gap-2
+                        rounded-xl
+                        bg-primary
+                        px-5
+                        text-sm
+                        font-medium
+                        text-primary-foreground
+                        transition-colors
+                        hover:bg-primary-hover
+                        sm:w-auto
+                    "
+                >
+                    <Plus size={17} />
+                    Novo Cliente
+                </Button>
+            </header>
 
-                            <span className="text-neutral-700">
-                                •
-                            </span>
+            <NewCustomerDialog
+                open={newCustomerOpen}
+                onOpenChange={
+                    setNewCustomerOpen
+                }
+                onCreated={(customer) => {
+                    setCustomers(
+                        (current) => [
+                            customer,
+                            ...current,
+                        ],
+                    );
+                }}
+            />
 
-                            <span>
-                                Cliente desde{" "}
-                                {formatCreatedAt(
-                                customer.createdAt,
-                                )}
-                            </span>
-                            </div>
-                        </div>
+            {/* ================================================= */}
+            {/* RESUMO */}
+            {/* ================================================= */}
 
-                        {/* Ações */}
-                        <div className="flex shrink-0 items-center gap-1">
-                            <Button
+            <section
+                className="
+                    grid
+                    grid-cols-2
+                    gap-3
+                    lg:grid-cols-4
+                "
+            >
+                <div
+                    className="
+                        group
+                        rounded-2xl
+                        border
+                        border-border
+                        bg-card
+                        p-5
+                        transition-all
+                        duration-200
+                        hover:border-primary
+                        hover:bg-card-hover
+                    "
+                >
+                    <div className="flex items-start justify-between">
+                        <p className="text-xs text-muted-foreground">
+                            Total de clientes
+                        </p>
+
+                        <Users
+                            size={17}
+                            className="
+                                text-muted-foreground
+                                transition-colors
+                                group-hover:text-primary
+                            "
+                        />
+                    </div>
+
+                    <p
+                        className="
+                            mt-3
+                            text-2xl
+                            font-bold
+                            tracking-tight
+                            text-foreground
+                        "
+                    >
+                        {customers.length}
+                    </p>
+                </div>
+
+                <div
+                    className="
+                        group
+                        rounded-2xl
+                        border
+                        border-border
+                        bg-card
+                        p-5
+                        transition-all
+                        duration-200
+                        hover:border-primary
+                        hover:bg-card-hover
+                    "
+                >
+                    <div className="flex items-start justify-between">
+                        <p className="text-xs text-muted-foreground">
+                            Novos
+                        </p>
+
+                        <UserRoundCheck
+                            size={17}
+                            className="
+                                text-success
+                            "
+                        />
+                    </div>
+
+                    <p
+                        className="
+                            mt-3
+                            text-2xl
+                            font-bold
+                            tracking-tight
+                            text-success
+                        "
+                    >
+                        {newCustomers}
+                    </p>
+                </div>
+
+                <div
+                    className="
+                        group
+                        rounded-2xl
+                        border
+                        border-border
+                        bg-card
+                        p-5
+                        transition-all
+                        duration-200
+                        hover:border-primary
+                        hover:bg-card-hover
+                    "
+                >
+                    <div className="flex items-start justify-between">
+                        <p className="text-xs text-muted-foreground">
+                            Ativos
+                        </p>
+
+                        <UserRoundCheck
+                            size={17}
+                            className="
+                                text-primary
+                            "
+                        />
+                    </div>
+
+                    <p
+                        className="
+                            mt-3
+                            text-2xl
+                            font-bold
+                            tracking-tight
+                            text-foreground
+                        "
+                    >
+                        {activeCustomers}
+                    </p>
+                </div>
+
+                <div
+                    className="
+                        group
+                        rounded-2xl
+                        border
+                        border-border
+                        bg-card
+                        p-5
+                        transition-all
+                        duration-200
+                        hover:border-primary
+                        hover:bg-card-hover
+                    "
+                >
+                    <div className="flex items-start justify-between">
+                        <p className="text-xs text-muted-foreground">
+                            Inativos
+                        </p>
+
+                        <UserRoundX
+                            size={17}
+                            className="
+                                text-muted-foreground
+                            "
+                        />
+                    </div>
+
+                    <p
+                        className="
+                            mt-3
+                            text-2xl
+                            font-bold
+                            tracking-tight
+                            text-foreground
+                        "
+                    >
+                        {inactiveCustomers}
+                    </p>
+                </div>
+            </section>
+
+            {/* ================================================= */}
+            {/* BUSCA + FILTROS */}
+            {/* ================================================= */}
+
+            <section className="space-y-3">
+                <div
+                    className="
+                        flex
+                        h-12
+                        items-center
+                        gap-3
+                        rounded-2xl
+                        border
+                        border-border
+                        bg-card
+                        px-4
+                        transition-colors
+                        focus-within:border-primary
+                    "
+                >
+                    <Search
+                        size={18}
+                        className="
+                            shrink-0
+                            text-muted-foreground
+                        "
+                    />
+
+                    <input
+                        type="text"
+                        value={search}
+                        onChange={(event) =>
+                            setSearch(
+                                event.target.value,
+                            )
+                        }
+                        placeholder="Buscar por nome ou telefone..."
+                        className="
+                            h-full
+                            min-w-0
+                            flex-1
+                            bg-transparent
+                            text-sm
+                            text-foreground
+                            outline-none
+                            placeholder:text-muted-foreground
+                        "
+                    />
+                </div>
+
+                <div className="flex gap-2 overflow-x-auto pb-1">
+                    <button
+                        type="button"
+                        onClick={() =>
+                            setFilter("ALL")
+                        }
+                        className={`
+                            shrink-0
+                            rounded-full
+                            border
+                            px-4
+                            py-2
+                            text-xs
+                            font-medium
+                            transition-all
+                            duration-200
+                            ${
+                                filter === "ALL"
+                                    ? `
+                                        border-primary
+                                        bg-primary
+                                        text-primary-foreground
+                                    `
+                                    : `
+                                        border-border
+                                        bg-card
+                                        text-muted-foreground
+                                        hover:border-primary
+                                        hover:bg-card-hover
+                                        hover:text-foreground
+                                    `
+                            }
+                        `}
+                    >
+                        Todos
+
+                        <span className="ml-2 opacity-70">
+                            {customers.length}
+                        </span>
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={() =>
+                            setFilter("ACTIVE")
+                        }
+                        className={`
+                            shrink-0
+                            rounded-full
+                            border
+                            px-4
+                            py-2
+                            text-xs
+                            font-medium
+                            transition-all
+                            duration-200
+                            ${
+                                filter === "ACTIVE"
+                                    ? `
+                                        border-primary
+                                        bg-primary
+                                        text-primary-foreground
+                                    `
+                                    : `
+                                        border-border
+                                        bg-card
+                                        text-muted-foreground
+                                        hover:border-primary
+                                        hover:bg-card-hover
+                                        hover:text-foreground
+                                    `
+                            }
+                        `}
+                    >
+                        Ativos
+
+                        <span className="ml-2 opacity-70">
+                            {activeCustomers}
+                        </span>
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={() =>
+                            setFilter("INACTIVE")
+                        }
+                        className={`
+                            shrink-0
+                            rounded-full
+                            border
+                            px-4
+                            py-2
+                            text-xs
+                            font-medium
+                            transition-all
+                            duration-200
+                            ${
+                                filter === "INACTIVE"
+                                    ? `
+                                        border-primary
+                                        bg-primary
+                                        text-primary-foreground
+                                    `
+                                    : `
+                                        border-border
+                                        bg-card
+                                        text-muted-foreground
+                                        hover:border-primary
+                                        hover:bg-card-hover
+                                        hover:text-foreground
+                                    `
+                            }
+                        `}
+                    >
+                        Inativos
+
+                        <span className="ml-2 opacity-70">
+                            {inactiveCustomers}
+                        </span>
+                    </button>
+                </div>
+            </section>
+
+            {/* ================================================= */}
+            {/* LISTA */}
+            {/* ================================================= */}
+
+            <section>
+                {loading ? (
+                    <div
+                        className="
+                            rounded-2xl
+                            border
+                            border-border
+                            bg-card
+                            px-6
+                            py-14
+                            text-center
+                        "
+                    >
+                        <p className="text-sm text-muted-foreground">
+                            Carregando clientes...
+                        </p>
+                    </div>
+                ) : filteredCustomers.length === 0 ? (
+                    <div
+                        className="
+                            rounded-2xl
+                            border
+                            border-dashed
+                            border-border
+                            bg-card
+                            px-6
+                            py-14
+                            text-center
+                        "
+                    >
+                        <Users
+                            size={24}
+                            className="
+                                mx-auto
+                                text-muted-foreground
+                            "
+                        />
+
+                        <p
+                            className="
+                                mt-3
+                                text-sm
+                                font-medium
+                                text-foreground
+                            "
+                        >
+                            Nenhum cliente encontrado
+                        </p>
+
+                        <p
+                            className="
+                                mt-1
+                                text-xs
+                                text-muted-foreground
+                            "
+                        >
+                            Tente alterar sua busca ou filtro.
+                        </p>
+                    </div>
+                ) : (
+                    <div className="space-y-3">
+                        {filteredCustomers.map(
+                            (customer) => {
+                                return (
+                                    <article
+                                        key={customer.id}
+                                        className="
+                                            rounded-2xl
+                                            border
+                                            border-border
+                                            bg-card
+                                            p-4
+                                            transition-all
+                                            duration-200
+                                            hover:border-primary
+                                            hover:bg-card-hover
+                                            sm:p-5
+                                        "
+                                    >
+                                        <div className="flex items-center gap-3 sm:gap-4">
+
+                                            {/* Avatar */}
+
+                                            <div
+                                                className="
+                                                    flex
+                                                    h-11
+                                                    w-11
+                                                    shrink-0
+                                                    items-center
+                                                    justify-center
+                                                    rounded-xl
+                                                    bg-primary/10
+                                                    text-sm
+                                                    font-semibold
+                                                    text-primary
+                                                "
+                                            >
+                                                {getInitial(
+                                                    customer.name,
+                                                )}
+                                            </div>
+
+                                            {/* Dados */}
+
+                                            <div className="min-w-0 flex-1">
+                                                <div className="flex flex-wrap items-center gap-2">
+                                                    <h2
+                                                        className="
+                                                            truncate
+                                                            text-sm
+                                                            font-semibold
+                                                            text-foreground
+                                                        "
+                                                    >
+                                                        {customer.name}
+                                                    </h2>
+
+                                                    {!customer.active && (
+                                                        <span
+                                                            className="
+                                                                rounded-full
+                                                                border
+                                                                border-destructive/30
+                                                                bg-destructive/10
+                                                                px-2
+                                                                py-0.5
+                                                                text-[10px]
+                                                                font-medium
+                                                                text-destructive
+                                                            "
+                                                        >
+                                                            Inativo
+                                                        </span>
+                                                    )}
+                                                </div>
+
+                                                <div
+                                                    className="
+                                                        mt-1
+                                                        flex
+                                                        flex-wrap
+                                                        items-center
+                                                        gap-x-3
+                                                        gap-y-1
+                                                        text-xs
+                                                        text-muted-foreground
+                                                    "
+                                                >
+                                                    <span>
+                                                        {formatPhone(
+                                                            customer.phone,
+                                                        )}
+                                                    </span>
+
+                                                    <span className="text-border">
+                                                        •
+                                                    </span>
+
+                                                    <span>
+                                                        Cliente desde{" "}
+                                                        {formatCreatedAt(
+                                                            customer.createdAt,
+                                                        )}
+                                                    </span>
+                                                </div>
+                                            </div>
+
+                                            {/* Ações */}
+
+                                            <div className="flex shrink-0 items-center gap-1">
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    className="
+                                                        h-9
+                                                        w-9
+                                                        text-muted-foreground
+                                                        transition-colors
+                                                        hover:bg-card-hover
+                                                        hover:text-primary
+                                                    "
+                                                    title="Editar cliente"
+                                                >
+                                                    <Pencil
+                                                        size={17}
+                                                    />
+                                                </Button>
+
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    onClick={() =>
+                                                        handleToggleCustomer(
+                                                            customer,
+                                                        )
+                                                    }
+                                                    className="
+                                                        h-9
+                                                        w-9
+                                                        text-muted-foreground
+                                                        transition-colors
+                                                        hover:bg-card-hover
+                                                        hover:text-foreground
+                                                    "
+                                                    title={
+                                                        customer.active
+                                                            ? "Inativar cliente"
+                                                            : "Reativar cliente"
+                                                    }
+                                                >
+                                                    {customer.active ? (
+                                                        <UserRoundX
+                                                            size={17}
+                                                        />
+                                                    ) : (
+                                                        <UserRoundCheck
+                                                            size={17}
+                                                        />
+                                                    )}
+                                                </Button>
+                                            </div>
+                                        </div>
+                                    </article>
+                                );
+                            },
+                        )}
+                    </div>
+                )}
+            </section>
+
+            {/* ================================================= */}
+            {/* PAGINAÇÃO FUTURA */}
+            {/* ================================================= */}
+
+            {!loading &&
+                filteredCustomers.length > 0 && (
+                    <div
+                        className="
+                            flex
+                            items-center
+                            justify-between
+                            border-t
+                            border-border
+                            pt-5
+                        "
+                    >
+                        <p className="text-xs text-muted-foreground">
+                            Mostrando{" "}
+                            {filteredCustomers.length} de{" "}
+                            {customers.length}
+                        </p>
+
+                        <p className="text-xs text-muted-foreground">
+                            Página 1
+                        </p>
+                    </div>
+                )}
+
+            {/* ================================================= */}
+            {/* EXCLUIR */}
+            {/* ================================================= */}
+
+            <Dialog
+                open={Boolean(deleteCustomer)}
+                onOpenChange={(open) => {
+                    if (!open && !deleting) {
+                        setDeleteCustomer(null);
+                    }
+                }}
+            >
+                <DialogContent
+                    className="
+                        w-[calc(100%-2rem)]
+                        max-w-md
+                        border-border
+                        bg-card
+                        text-foreground
+                    "
+                >
+                    <DialogHeader>
+                        <DialogTitle>
+                            Excluir cliente?
+                        </DialogTitle>
+
+                        <DialogDescription className="text-muted-foreground">
+                            O cliente{" "}
+                            <span className="font-medium text-foreground">
+                                {deleteCustomer?.name}
+                            </span>{" "}
+                            será removido da sua carteira.
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    <DialogFooter className="gap-2">
+                        <Button
                             type="button"
                             variant="ghost"
-                            size="icon"
-                            className="h-9 w-9 text-neutral-600 hover:bg-neutral-900 hover:text-white"
-                            title="Editar cliente"
-                            >
-                            <Pencil
-                                size={17}
-                            />
-                            </Button>
+                            onClick={() =>
+                                setDeleteCustomer(null)
+                            }
+                            disabled={deleting}
+                            className="
+                                text-muted-foreground
+                                hover:bg-card-hover
+                                hover:text-foreground
+                            "
+                        >
+                            Cancelar
+                        </Button>
 
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                onClick={() =>
-                                    handleToggleCustomer(
-                                        customer,
-                                    )
-                                }
-                                className="h-9 w-9 text-neutral-600 hover:bg-neutral-900 hover:text-white"
-                                title={
-                                    customer.active
-                                        ? "Inativar cliente"
-                                        : "Reativar cliente"
-                                }
-                            >
-                                {customer.active ? (
-                                    <UserRoundX size={17} />
-                                ) : (
-                                    <UserRoundCheck size={17} />
-                                )}
-                            </Button>
-                        </div>
-                        </div>
-                    </article>
-                    );
-                },
-                )}
-            </div>
-            )}
-        </section>
-
-        {/* Paginação futura */}
-        {!loading &&
-            filteredCustomers.length > 0 && (
-            <div className="flex items-center justify-between border-t border-neutral-900 pt-5">
-                <p className="text-xs text-neutral-600">
-                Mostrando{" "}
-                {filteredCustomers.length} de{" "}
-                {customers.length}
-                </p>
-
-                <p className="text-xs text-neutral-600">
-                Página 1
-                </p>
-            </div>
-            )}
-
-        {/* Excluir */}
-        <Dialog
-            open={Boolean(deleteCustomer)}
-            onOpenChange={(open) => {
-            if (!open && !deleting) {
-                setDeleteCustomer(null);
-            }
-            }}
-        >
-            <DialogContent className="w-[calc(100%-2rem)] max-w-md border-neutral-800 bg-[#0b0b0b] text-white">
-            <DialogHeader>
-                <DialogTitle>
-                Excluir cliente?
-                </DialogTitle>
-
-                <DialogDescription className="text-neutral-500">
-                O cliente{" "}
-                <span className="font-medium text-white">
-                    {deleteCustomer?.name}
-                </span>{" "}
-                será removido da sua carteira.
-                </DialogDescription>
-            </DialogHeader>
-
-            <DialogFooter className="gap-2">
-                <Button
-                type="button"
-                variant="ghost"
-                onClick={() =>
-                    setDeleteCustomer(null)
-                }
-                disabled={deleting}
-                className="text-neutral-400 hover:bg-neutral-900 hover:text-white"
-                >
-                Cancelar
-                </Button>
-
-                <Button
-                type="button"
-                onClick={handleDelete}
-                disabled={deleting}
-                className="bg-red-500 text-white hover:bg-red-600"
-                >
-                {deleting
-                    ? "Excluindo..."
-                    : "Excluir cliente"}
-                </Button>
-            </DialogFooter>
-            </DialogContent>
-        </Dialog>
+                        <Button
+                            type="button"
+                            onClick={handleDelete}
+                            disabled={deleting}
+                            className="
+                                bg-destructive
+                                text-white
+                                hover:bg-destructive/90
+                            "
+                        >
+                            {deleting
+                                ? "Excluindo..."
+                                : "Excluir cliente"}
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }

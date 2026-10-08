@@ -1,6 +1,7 @@
 "use client";
 
 import { Filter, Search } from "lucide-react";
+
 import { Input } from "@/components/ui/input";
 
 export type DateFilter =
@@ -14,10 +15,13 @@ export type DateFilter =
 interface AppointmentsFiltersProps {
     dateFilter: DateFilter;
     onDateFilterChange: (value: DateFilter) => void;
+
     status: string;
     onStatusChange: (value: string) => void;
+
     search: string;
     onSearchChange: (value: string) => void;
+
     total: number;
 }
 
@@ -62,7 +66,11 @@ export function AppointmentsFilters({
 }: AppointmentsFiltersProps) {
     return (
         <div className="space-y-4">
-            {/* Filtro de período */}
+
+            {/* ================================================= */}
+            {/* FILTRO DE PERÍODO */}
+            {/* ================================================= */}
+
             <div className="flex gap-2 overflow-x-auto pb-1">
                 {dateFilters.map((filter) => {
                     const active =
@@ -74,7 +82,7 @@ export function AppointmentsFilters({
                             type="button"
                             onClick={() =>
                                 onDateFilterChange(
-                                    filter.value
+                                    filter.value,
                                 )
                             }
                             className={`
@@ -85,11 +93,24 @@ export function AppointmentsFilters({
                                 py-2
                                 text-sm
                                 font-medium
-                                transition
+                                transition-all
+                                duration-200
+
                                 ${
                                     active
-                                        ? "border-emerald-500 bg-emerald-500 text-black"
-                                        : "border-neutral-900 bg-[#090909] text-neutral-400 hover:border-neutral-700 hover:text-white"
+                                        ? `
+                                            border-primary
+                                            bg-primary
+                                            text-primary-foreground
+                                        `
+                                        : `
+                                            border-border
+                                            bg-card
+                                            text-muted-foreground
+                                            hover:border-primary
+                                            hover:bg-card-hover
+                                            hover:text-foreground
+                                        `
                                 }
                             `}
                         >
@@ -99,9 +120,32 @@ export function AppointmentsFilters({
                 })}
             </div>
 
-            {/* Busca + Status */}
-            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            {/* ================================================= */}
+            {/* BUSCA + STATUS */}
+            {/* ================================================= */}
+
+            <div
+                className="
+                    flex
+                    flex-col
+                    gap-3
+                    lg:flex-row
+                    lg:items-center
+                    lg:justify-between
+                "
+            >
+                <div
+                    className="
+                        flex
+                        flex-col
+                        gap-3
+                        sm:flex-row
+                        sm:items-center
+                    "
+                >
+
+                    {/* Status */}
+
                     <div className="relative">
                         <Filter
                             size={17}
@@ -111,7 +155,7 @@ export function AppointmentsFilters({
                                 left-3
                                 top-1/2
                                 -translate-y-1/2
-                                text-neutral-500
+                                text-muted-foreground
                             "
                         />
 
@@ -119,7 +163,7 @@ export function AppointmentsFilters({
                             value={status}
                             onChange={(event) =>
                                 onStatusChange(
-                                    event.target.value
+                                    event.target.value,
                                 )
                             }
                             className="
@@ -128,16 +172,19 @@ export function AppointmentsFilters({
                                 appearance-none
                                 rounded-xl
                                 border
-                                border-neutral-900
-                                bg-[#0b0b0b]
+                                border-border
+                                bg-card
                                 pl-10
                                 pr-10
                                 text-sm
-                                text-white
+                                text-foreground
                                 outline-none
-                                transition
-                                hover:border-neutral-700
-                                focus:border-emerald-500/50
+                                transition-all
+                                duration-200
+                                hover:border-primary
+                                focus:border-primary
+                                focus:ring-1
+                                focus:ring-primary/30
                                 sm:w-64
                             "
                         >
@@ -163,7 +210,14 @@ export function AppointmentsFilters({
                         </select>
                     </div>
 
-                    <span className="text-sm text-neutral-500">
+                    {/* Total */}
+
+                    <span
+                        className="
+                            text-sm
+                            text-muted-foreground
+                        "
+                    >
                         {total}{" "}
                         {total === 1
                             ? "agendamento"
@@ -171,7 +225,15 @@ export function AppointmentsFilters({
                     </span>
                 </div>
 
-                <div className="relative w-full lg:max-w-87.5">
+                {/* Busca */}
+
+                <div
+                    className="
+                        relative
+                        w-full
+                        lg:max-w-87.5
+                    "
+                >
                     <Search
                         size={18}
                         className="
@@ -180,7 +242,7 @@ export function AppointmentsFilters({
                             left-3
                             top-1/2
                             -translate-y-1/2
-                            text-neutral-600
+                            text-muted-foreground
                         "
                     />
 
@@ -188,18 +250,22 @@ export function AppointmentsFilters({
                         value={search}
                         onChange={(event) =>
                             onSearchChange(
-                                event.target.value
+                                event.target.value,
                             )
                         }
                         placeholder="Buscar cliente, serviço..."
                         className="
                             h-11
-                            border-neutral-900
-                            bg-[#0b0b0b]
+                            border-border
+                            bg-card
                             pl-10
                             text-sm
-                            text-white
-                            placeholder:text-neutral-600
+                            text-foreground
+                            placeholder:text-muted-foreground
+                            transition-colors
+                            hover:border-primary
+                            focus:border-primary
+                            focus:ring-primary/30
                         "
                     />
                 </div>

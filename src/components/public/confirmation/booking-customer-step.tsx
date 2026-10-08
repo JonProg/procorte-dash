@@ -79,7 +79,7 @@ export function BookingCustomerStep({
                                     htmlFor="customer-name"
                                     className="mb-2 block text-sm font-medium"
                                 >
-                                    Nome completo
+                                    Nome / Sobrenome
                                 </label>
 
                                 <input

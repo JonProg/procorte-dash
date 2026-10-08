@@ -5,7 +5,6 @@ import type {
     AppointmentStatus,
 } from "./appointment-types";
 
-
 interface AppointmentListProps {
     appointments: Appointment[];
 
@@ -70,32 +69,72 @@ export function AppointmentList({
 }: AppointmentListProps) {
     if (appointments.length === 0) {
         return (
-            <div className="rounded-2xl border border-dashed border-neutral-900 bg-[#090909] px-6 py-12 text-center">
-                <p className="text-sm font-medium text-white">
+            <div
+                className="
+                    rounded-2xl
+                    border
+                    border-dashed
+                    border-border
+                    bg-card
+                    px-6
+                    py-12
+                    text-center
+                "
+            >
+                <p
+                    className="
+                        text-sm
+                        font-medium
+                        text-foreground
+                    "
+                >
                     Nenhum agendamento encontrado
                 </p>
 
-                <p className="mt-1 text-xs text-neutral-500">
-                    Tente alterar os filtros ou criar um novo agendamento.
+                <p
+                    className="
+                        mt-1
+                        text-xs
+                        text-muted-foreground
+                    "
+                >
+                    Tente alterar os filtros ou criar um
+                    novo agendamento.
                 </p>
             </div>
         );
     }
 
-    const groups = groupByDate(appointments);
+    const groups = groupByDate(
+        appointments,
+    );
 
-
-    const sortedGroups = Object.entries(groups).sort(
-            ([dateA], [dateB]) =>
-                dateB.localeCompare(dateA),
-        );
+    const sortedGroups = Object.entries(
+        groups,
+    ).sort(
+        ([dateA], [dateB]) =>
+            dateB.localeCompare(dateA),
+    );
 
     return (
         <div className="space-y-8">
             {sortedGroups.map(
                 ([dateKey, items]) => (
-                    <section key={dateKey}>
-                        <div className="mb-3 flex min-w-0 items-center gap-2 sm:gap-3">
+                    <section
+                        key={dateKey}
+                    >
+                        {/* Cabeçalho da data */}
+
+                        <div
+                            className="
+                                mb-3
+                                flex
+                                min-w-0
+                                items-center
+                                gap-2
+                                sm:gap-3
+                            "
+                        >
                             <h2
                                 className="
                                     min-w-0
@@ -104,15 +143,32 @@ export function AppointmentList({
                                     text-sm
                                     font-semibold
                                     capitalize
-                                    text-white
+                                    text-foreground
                                 "
                             >
-                                {formatDateLabel(dateKey)}
+                                {formatDateLabel(
+                                    dateKey,
+                                )}
                             </h2>
 
-                            <div className="hidden h-px flex-1 bg-neutral-900 sm:block" />
+                            <div
+                                className="
+                                    hidden
+                                    h-px
+                                    flex-1
+                                    bg-border
+                                    sm:block
+                                "
+                            />
 
-                            <span className="shrink-0 whitespace-nowrap text-xs text-neutral-500">
+                            <span
+                                className="
+                                    shrink-0
+                                    whitespace-nowrap
+                                    text-xs
+                                    text-muted-foreground
+                                "
+                            >
                                 {items.length}{" "}
                                 {items.length === 1
                                     ? "agendamento"
@@ -120,8 +176,11 @@ export function AppointmentList({
                             </span>
                         </div>
 
+                        {/* Agendamentos */}
+
                         <div className="space-y-3">
-                            {items.map((appointment) => (
+                            {items.map(
+                                (appointment) => (
                                     <AppointmentCard
                                         key={
                                             appointment.id

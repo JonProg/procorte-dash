@@ -7,15 +7,12 @@ import {
     CloudSun,
     Moon,
 } from "lucide-react";
-
 import Link from "next/link";
-
 import {
     Card,
     CardContent,
     CardFooter,
 } from "@/components/ui/card";
-
 import { useEffect, useState } from "react";
 
 interface WelcomeCardProps {
@@ -25,8 +22,7 @@ interface WelcomeCardProps {
 export function WelcomeCard({
     name,
 }: WelcomeCardProps) {
-    const [currentDate, setCurrentDate] =
-        useState(new Date());
+    const [currentDate, setCurrentDate] = useState(new Date());
 
     useEffect(() => {
         const interval = setInterval(() => {
@@ -38,22 +34,19 @@ export function WelcomeCard({
         };
     }, []);
 
-    const formatter =
-        new Intl.DateTimeFormat("pt-BR", {
-            weekday: "long",
-            day: "numeric",
-            month: "long",
-        });
+    const formatter = new Intl.DateTimeFormat("pt-BR", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+    });
 
-    const formattedDate =
-        formatter.format(currentDate);
+    const formattedDate = formatter.format(currentDate);
 
     const capitalizedDate =
         formattedDate.charAt(0).toUpperCase() +
         formattedDate.slice(1);
 
-    const hour =
-        currentDate.getHours();
+    const hour = currentDate.getHours();
 
     let greeting = "Boa noite";
     let GreetingIcon = Moon;
@@ -63,17 +56,14 @@ export function WelcomeCard({
         greeting = "Bom dia";
         GreetingIcon = Sun;
         iconColor = "text-yellow-400";
-    } else if (
-        hour >= 12 &&
-        hour < 18
-    ) {
+    } else if (hour >= 12 && hour < 18) {
         greeting = "Boa tarde";
         GreetingIcon = CloudSun;
         iconColor = "text-orange-400";
     }
 
     return (
-        <Card className="overflow-hidden border border-neutral-800 bg-[#0b0b0b]">
+        <Card className="overflow-hidden border-border bg-card">
             <CardContent
                 className="
                     flex
@@ -101,7 +91,7 @@ export function WelcomeCard({
                             text-2xl
                             font-bold
                             leading-tight
-                            text-white
+                            text-foreground
                             md:text-3xl
                         "
                     >
@@ -139,8 +129,8 @@ export function WelcomeCard({
                         gap-3
                         rounded-2xl
                         border
-                        border-emerald-900/50
-                        bg-emerald-950/30
+                        border-success/30
+                        bg-success/10
                         px-4
                         py-3
                         md:w-auto
@@ -151,22 +141,30 @@ export function WelcomeCard({
                 >
                     <CheckCircle2
                         size={24}
-                        className="shrink-0 text-emerald-400"
+                        className="shrink-0 text-success"
                     />
 
                     <div>
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                        <p
+                            className="
+                                text-[10px]
+                                font-bold
+                                uppercase
+                                tracking-wider
+                                text-muted-foreground
+                            "
+                        >
                             Status
                         </p>
 
-                        <p className="text-sm font-semibold text-white">
+                        <p className="text-sm font-semibold text-foreground">
                             Agenda livre
                         </p>
                     </div>
                 </div>
             </CardContent>
 
-            <CardFooter className="border-t border-neutral-900 p-0">
+            <CardFooter className="border-t border-border p-0">
                 <Link
                     href="/dashboard/appointments"
                     className="
@@ -174,13 +172,14 @@ export function WelcomeCard({
                         w-full
                         items-center
                         justify-between
-                        bg-[#0d0d0d]
+                        bg-secondary
                         px-5
                         py-4
                         text-[13px]
                         text-muted-foreground
-                        transition
-                        hover:text-green-500
+                        transition-colors
+                        hover:bg-card-hover
+                        hover:text-primary
                         md:px-7
                     "
                 >

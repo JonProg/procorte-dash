@@ -1,23 +1,38 @@
 "use client";
 
 import { useEffect, useState } from "react";
+
 import { useRouter } from "next/navigation";
+
 import { toast } from "sonner";
+
 import {
     Copy,
     ExternalLink,
 } from "lucide-react";
+
 import { api } from "@/lib/api";
+
 import { useAuth } from "@/providers/auth-context";
+
 import { DashboardHeader } from "@/components/dashboard/dashboard-header";
+
 import { WelcomeCard } from "@/components/dashboard/welcome-card";
+
 import { MetricCards } from "@/components/dashboard/metric-cards";
+
 import { UpcomingAppointments } from "@/components/dashboard/upcoming-appointments";
+
 import { QuickActions } from "@/components/dashboard/quick-actions";
+
 import { NewAppointmentDialog } from "@/components/dashboard/new-appointment/new-appointment-dialog";
+
 import { ServiceFormDialog } from "@/components/services/service-form-dialog";
+
 import type { Service } from "@/components/services/service-types";
+
 import { isAxiosError } from "axios";
+
 import { Button } from "@/components/ui/button";
 
 interface BarbershopProfile {
@@ -196,7 +211,16 @@ export default function HomePage() {
 
     if (barbershopLoading) {
         return (
-            <div className="flex min-h-screen items-center justify-center bg-[#050505] text-white">
+            <div
+                className="
+                    flex
+                    min-h-screen
+                    items-center
+                    justify-center
+                    bg-background
+                    text-foreground
+                "
+            >
                 Carregando...
             </div>
         );
@@ -232,13 +256,14 @@ export default function HomePage() {
                             h-10
                             w-full
                             gap-2
-                            border-neutral-800
-                            bg-neutral-950
+                            border-border
+                            bg-card
                             px-3
                             text-xs
                             font-medium
-                            text-white
-                            hover:bg-neutral-900
+                            text-foreground
+                            hover:bg-card-hover
+                            hover:text-foreground
                         "
                     >
                         <Copy size={15} />
@@ -260,17 +285,17 @@ export default function HomePage() {
                             justify-center
                             gap-2
                             rounded-md
-                            bg-emerald-500
+                            bg-primary
                             px-3
                             text-xs
                             font-semibold
-                            text-black
+                            text-primary-foreground
                             transition-colors
-                            hover:bg-emerald-400
+                            hover:bg-primary-hover
                         "
                     >
                         <ExternalLink
-                            size={15}
+                            size={20}
                         />
 
                         Ver Meu Site

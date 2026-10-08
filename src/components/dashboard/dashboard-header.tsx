@@ -5,10 +5,8 @@ import {
     ExternalLink,
     RefreshCw,
 } from "lucide-react";
-
 import { useState } from "react";
 import { toast } from "sonner";
-
 import { Button } from "@/components/ui/button";
 
 interface DashboardHeaderProps {
@@ -24,18 +22,14 @@ export function DashboardHeader({
         try {
             setCopying(true);
 
-            await navigator.clipboard.writeText(
-                publicUrl,
-            );
+            await navigator.clipboard.writeText(publicUrl);
 
             toast.success("Link copiado", {
                 description:
                     "O link público da sua barbearia foi copiado.",
             });
         } catch {
-            toast.error(
-                "Não foi possível copiar o link",
-            );
+            toast.error("Não foi possível copiar o link");
         } finally {
             setCopying(false);
         }
@@ -43,9 +37,10 @@ export function DashboardHeader({
 
     return (
         <header className="mb-7 hidden md:block">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-6">
+                {/* Título */}
                 <div>
-                    <h1 className="text-2xl font-bold text-white">
+                    <h1 className="text-2xl font-bold text-foreground">
                         Dashboard
                     </h1>
 
@@ -54,36 +49,52 @@ export function DashboardHeader({
                     </p>
                 </div>
 
+                {/* Ações */}
                 <div className="flex items-center gap-2">
+                    {/* Sincronizar */}
                     <Button
                         type="button"
+                        variant="outline"
                         className="
-                            w-fit
-                            gap-3
-                            border-neutral-800
+                            h-10
+                            gap-2
+                            border-border
+                            bg-card
                             px-4
-                            py-5
                             text-[14px]
                             font-medium
+                            text-foreground
+                            transition-colors
+                            hover:border-primary-hover
+                            hover:bg-card-hover
+                            hover:text-foreground
+                            hover:cursor-pointer
                         "
                     >
                         <RefreshCw size={16} />
                         Sincronizar
                     </Button>
 
+                    {/* Copiar link */}
                     <Button
                         type="button"
-                        variant="default"
+                        variant="outline"
                         onClick={handleCopyLink}
                         disabled={copying}
                         className="
-                            w-fit
-                            gap-3
-                            border-neutral-800
+                            h-10
+                            gap-2
+                            border-border
+                            bg-card
                             px-4
-                            py-5
                             text-[14px]
                             font-medium
+                            text-foreground
+                            transition-colors
+                            hover:border-primary-hover
+                            hover:bg-card-hover
+                            hover:text-foreground
+                            hover:cursor-pointer
                         "
                     >
                         <Copy size={16} />
@@ -93,6 +104,7 @@ export function DashboardHeader({
                             : "Copiar link"}
                     </Button>
 
+                    {/* Ver meu site */}
                     <a
                         href={publicUrl}
                         target="_blank"
@@ -103,17 +115,16 @@ export function DashboardHeader({
                             items-center
                             justify-center
                             gap-2
-                            rounded-lg
-                            bg-emerald-500
+                            rounded-md
+                            bg-primary
                             px-5
                             text-[14px]
                             font-medium
-                            text-black
-                            transition-all
-                            hover:border
-                            hover:border-green-600
-                            hover:bg-green-950/60
-                            hover:text-white
+                            text-primary-foreground
+                            border
+                            transition-colors
+                            hover:border-primary
+                            hover:bg-primary-selected
                         "
                     >
                         <ExternalLink size={16} />

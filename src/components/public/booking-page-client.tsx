@@ -3,10 +3,10 @@
 import {
     ArrowLeft,
     ArrowRight,
-    Loader2,
 } from "lucide-react";
 
 import {
+    useEffect,
     useMemo,
     useState,
 } from "react";
@@ -115,6 +115,10 @@ export function BookingPageClient({
         serviceIds:
         selectedServiceIds,
     });
+
+    useEffect(() => {
+        window.scrollTo(0, 0);
+    }, [bookingStage]);
 
     const selectedServices =
         useMemo(
@@ -366,125 +370,55 @@ export function BookingPageClient({
             * ==================================================
             */}
             {bookingStage === "schedule" && (
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-                <div className="space-y-8">
-                {/* Voltar para serviços */}
-                <button
-                    type="button"
-                    onClick={
-                    handleBackToServices
-                    }
-                    className="
-                    inline-flex
-                    items-center
-                    gap-2
-                    text-sm
-                    text-neutral-500
-                    transition
-                    hover:text-white
-                    "
-                >
-                    <ArrowLeft size={16} />
+                <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+                    <div className="space-y-8">
+                        {/* Voltar para serviços */}
+                        <button
+                            type="button"
+                            onClick={handleBackToServices}
+                            className="
+                                inline-flex
+                                items-center
+                                gap-2
+                                text-sm
+                                text-neutral-500
+                                transition
+                                hover:text-white
+                            "
+                        >
+                            <ArrowLeft size={16} />
+                            Voltar para serviços
+                        </button>
 
-                    Voltar para serviços
-                </button>
+                        {/* Data */}
+                        <BookingDateSelector
+                            timezone={barbershop.timezone}
+                            workingDays={barbershop.workingDays}
+                            selectedDate={selectedDate}
+                            onChange={handleDateChange}
+                        />
 
-                {/* Data */}
-                <BookingDateSelector
-                    timezone={
-                    barbershop.timezone
-                    }
-                    workingDays={
-                    barbershop.workingDays
-                    }
-                    selectedDate={
-                    selectedDate
-                    }
-                    onChange={
-                    handleDateChange
-                    }
-                />
+                        {/* Horários */}
+                        <BookingTimeSlots
+                            slots={availability?.availableSlots ?? []}
+                            selectedTime={selectedTime}
+                            onChange={handleTimeChange}
+                            loading={loading}
+                            error={error}
+                        />
+                    </div>
 
-                {/* Horários */}
-                <BookingTimeSlots
-                    slots={
-                    availability?.availableSlots ??
-                    []
-                    }
-                    selectedTime={
-                    selectedTime
-                    }
-                    onChange={
-                    handleTimeChange
-                    }
-                    loading={loading}
-                    error={error}
-                />
-
-                {/* CTA desktop */}
-                <div className="rounded-2xl border border-neutral-900 bg-[#090909] p-5 lg:hidden">
-                    <button
-                    type="button"
-                    onClick={handleContinue}
-                    disabled={!canContinue || isContinuing}
-                    className="
-                        inline-flex
-                        h-12
-                        w-full
-                        items-center
-                        justify-center
-                        gap-2
-                        rounded-xl
-                        bg-emerald-500
-                        px-5
-                        text-sm
-                        font-semibold
-                        text-black
-                        transition
-                        hover:bg-emerald-400
-                        disabled:cursor-not-allowed
-                        disabled:opacity-40
-                    "
-                    >
-                        {isContinuing ? (
-                            <>
-                                <Loader2
-                                    size={18}
-                                    className="animate-spin"
-                                />
-                                Carregando...
-                            </>
-                        ) : (
-                            <>
-                                Revisar agendamento
-                                <ArrowRight size={18} />
-                            </>
-                        )}
-                    </button>
+                    {/* Resumo desktop */}
+                    <aside className="hidden lg:block lg:sticky lg:top-6 lg:self-start">
+                        <BookingSummary
+                            services={barbershop.services}
+                            selectedServiceIds={selectedServiceIds}
+                            selectedDate={selectedDate}
+                            selectedTime={selectedTime}
+                            onContinue={handleContinue}
+                        />
+                    </aside>
                 </div>
-                </div>
-
-                {/* Resumo desktop */}
-                <aside className="hidden lg:block lg:sticky lg:top-6 lg:self-start">
-                <BookingSummary
-                    services={
-                    barbershop.services
-                    }
-                    selectedServiceIds={
-                    selectedServiceIds
-                    }
-                    selectedDate={
-                    selectedDate
-                    }
-                    selectedTime={
-                    selectedTime
-                    }
-                    onContinue={
-                    handleContinue
-                    }
-                />
-                </aside>
-            </div>
             )}
         </main>
 

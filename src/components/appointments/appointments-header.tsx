@@ -1,6 +1,7 @@
 "use client";
 
-import { CalendarPlus } from "lucide-react";
+import { CalendarPlus, Plus } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 
 interface AppointmentsHeaderProps {
@@ -11,20 +12,40 @@ export function AppointmentsHeader({
     onNewAppointment,
 }: AppointmentsHeaderProps) {
     return (
-        <header className="border-b border-neutral-900 pb-5">
+        <header className="border-b border-border pb-5">
             {/* Desktop */}
+
             <div className="hidden items-center justify-between gap-4 sm:flex">
                 <div className="flex items-center gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-950/50 text-emerald-400">
+                    <div
+                        className="
+                            flex
+                            h-11
+                            w-11
+                            shrink-0
+                            items-center
+                            justify-center
+                            rounded-xl
+                            bg-primary/20
+                            text-primary
+                        "
+                    >
                         <CalendarPlus size={22} />
                     </div>
 
                     <div>
-                        <h1 className="text-2xl font-bold tracking-tight text-white">
+                        <h1
+                            className="
+                                text-2xl
+                                font-semibold
+                                tracking-tight
+                                text-foreground
+                            "
+                        >
                             Meus Agendamentos
                         </h1>
 
-                        <p className="text-sm text-neutral-500">
+                        <p className="text-sm text-muted-foreground">
                             Gerencie os agendamentos da sua barbearia
                         </p>
                     </div>
@@ -36,20 +57,22 @@ export function AppointmentsHeader({
                     className="
                         h-11
                         gap-2
-                        bg-emerald-500
+                        bg-primary
                         px-5
                         text-sm
-                        font-semibold
-                        text-black
-                        hover:bg-emerald-400
+                        font-medium
+                        text-primary-foreground
+                        transition-colors
+                        hover:bg-primary-hover
                     "
                 >
-                    <CalendarPlus size={18} />
+                    <Plus size={17} />
                     Novo Agendamento
                 </Button>
             </div>
 
             {/* Mobile */}
+
             <div className="flex sm:hidden">
                 <Button
                     type="button"
@@ -59,12 +82,13 @@ export function AppointmentsHeader({
                         w-full
                         gap-2
                         rounded-xl
-                        bg-emerald-500
+                        bg-primary
                         px-4
                         text-sm
-                        font-semibold
-                        text-black
-                        hover:bg-emerald-400
+                        font-medium
+                        text-primary-foreground
+                        transition-colors
+                        hover:bg-primary-hover
                     "
                 >
                     <CalendarPlus size={18} />
