@@ -1,15 +1,16 @@
-import { Scissors } from "lucide-react";
+import Image from "next/image";
 
 export function AuthBrand() {
     return (
-        <div className="absolute left-8 top-8 flex items-center gap-3 sm:left-16 sm:top-16">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#061315] text-emerald-400">
-                <Scissors size={22} />
-            </div>
-
-            <span className="text-xl font-bold tracking-tight text-black">
-                Meu<span className="text-emerald-500">Corte</span>
-            </span>
+        <div className="absolute left-8 top-8 z-20 flex items-center sm:left-16 sm:top-16">
+            <Image
+                src="/logo.png"
+                alt="ProCorte"
+                width={180}
+                height={48}
+                priority
+                className="h-9 w-auto object-contain"
+            />
         </div>
     );
 }
