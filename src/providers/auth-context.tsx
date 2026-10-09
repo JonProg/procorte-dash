@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -7,6 +8,7 @@ import {
     useState,
     type ReactNode,
 } from "react";
+import { usePathname } from "next/navigation";
 
 import { api } from "@/lib/api";
 
@@ -24,31 +26,33 @@ interface AuthContextData {
     refreshUser: () => Promise<void>;
 }
 
-const AuthContext =
-    createContext<
-        AuthContextData | undefined
-    >(undefined);
+const AuthContext = createContext<AuthContextData | undefined>(
+    undefined,
+);
 
 interface AuthProviderProps {
     children: ReactNode;
 }
 
-export function AuthProvider({
-    children,
-}: AuthProviderProps) {
-    const [user, setUser] =
-        useState<User | null>(null);
+function requiresAuthentication(pathname: string) {
+    // Rotas que precisam conhecer o usuário autenticado.
+    return (
+        pathname === "/" ||
+        pathname === "/setup" ||
+        pathname === "/dashboard" ||
+        pathname.startsWith("/dashboard/")
+    );
+}
 
-    const [loading, setLoading] =
-        useState(true);
+export function AuthProvider({ children }: AuthProviderProps) {
+    const pathname = usePathname();
+
+    const [user, setUser] = useState<User | null>(null);
+    const [loading, setLoading] = useState(true);
 
     async function refreshUser() {
         try {
-            const response =
-                await api.get<User>(
-                    "/auth/me",
-                );
-
+            const response = await api.get<User>("/auth/me");
             setUser(response.data);
         } catch {
             setUser(null);
@@ -61,29 +65,30 @@ export function AuthProvider({
         let cancelled = false;
 
         async function loadUser() {
-            try {
-                const response =
-                    await api.get<User>(
-                        "/auth/me",
-                    );
-
-                if (cancelled) {
-                    return;
-                }
-
-                setUser(response.data);
-            } catch {
-                if (cancelled) {
-                    return;
-                }
-
+            // Não consulta /auth/me nas páginas públicas,
+            // de login ou de cadastro.
+            if (!requiresAuthentication(pathname)) {
                 setUser(null);
-            } finally {
-                if (cancelled) {
-                    return;
-                }
-
                 setLoading(false);
+                return;
+            }
+
+            setLoading(true);
+
+            try {
+                const response = await api.get<User>("/auth/me");
+
+                if (!cancelled) {
+                    setUser(response.data);
+                }
+            } catch {
+                if (!cancelled) {
+                    setUser(null);
+                }
+            } finally {
+                if (!cancelled) {
+                    setLoading(false);
+                }
             }
         }
 
@@ -92,7 +97,7 @@ export function AuthProvider({
         return () => {
             cancelled = true;
         };
-    }, []);
+    }, [pathname]);
 
     return (
         <AuthContext.Provider
@@ -108,8 +113,7 @@ export function AuthProvider({
 }
 
 export function useAuth() {
-    const context =
-        useContext(AuthContext);
+    const context = useContext(AuthContext);
 
     if (!context) {
         throw new Error(
@@ -119,3 +123,4 @@ export function useAuth() {
 
     return context;
 }
+
