@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -8,7 +9,6 @@ import {
 } from "react";
 
 import { toast } from "sonner";
-
 import { api } from "@/lib/api";
 
 import type {
@@ -17,7 +17,7 @@ import type {
 } from "./appointment-types";
 
 import {
-    ApiAppointment,
+    type ApiAppointment,
     formatDate,
     formatTime,
     getDateKey,
@@ -25,9 +25,7 @@ import {
     shiftDateKey,
 } from "./appointment-utils";
 
-import {
-    DateFilter,
-} from "./appointments-filters";
+import type { DateFilter } from "./appointments-filters";
 
 interface UseAppointmentsParams {
     dateFilter: DateFilter;
@@ -38,86 +36,52 @@ interface UseAppointmentsParams {
 function normalizeAppointment(
     appointment: ApiAppointment
 ): Appointment {
-    const services =
-        appointment.services.map(
-            (service) => ({
-                id: service.id,
-                serviceId: service.serviceId,
-                name:
-                    service.serviceNameSnapshot,
-                price:
-                    Number(
-                        service.servicePriceSnapshot
-                    ),
-                duration:
-                    service.durationMinutesSnapshot,
-            })
-        );
+    const services = appointment.services.map((service) => ({
+        id: service.id,
+        serviceId: service.serviceId,
+        name: service.serviceNameSnapshot,
+        price: Number(service.servicePriceSnapshot),
+        duration: service.durationMinutesSnapshot,
+    }));
 
-    const totalDuration =
-        services.reduce(
-            (total, service) =>
-                total + service.duration,
-            0
-        );
+    const totalDuration = services.reduce(
+        (total, service) => total + service.duration,
+        0
+    );
 
-    const totalPrice =
-        services.reduce(
-            (total, service) =>
-                total + service.price,
-            0
-        );
+    const totalPrice = services.reduce(
+        (total, service) => total + service.price,
+        0
+    );
 
     return {
         id: appointment.id,
-
-        customerName:
-            appointment.customer.name,
-
-        customerPhone:
-            appointment.customer.phone,
-
-        date: formatDate(
-            appointment.startAt
-        ),
-
-        dateKey: getDateKey(
-            appointment.startAt
-        ),
-
-        time: formatTime(
-            appointment.startAt
-        ),
-
-        startAt:
-            appointment.startAt,
-
-        endAt:
-            appointment.endAt,
-
-        serviceName:
-            services
-                .map(
-                    (service) =>
-                        service.name
-                )
-                .join(" + "),
-
-        duration:
-            totalDuration,
-
-        price:
-            totalPrice,
-
-        status:
-            appointment.status,
-
-        paymentMethod:
-            appointment.paymentMethod ??
-            undefined,
-
+        customerName: appointment.customer.name,
+        customerPhone: appointment.customer.phone,
+        date: formatDate(appointment.startAt),
+        dateKey: getDateKey(appointment.startAt),
+        time: formatTime(appointment.startAt),
+        startAt: appointment.startAt,
+        endAt: appointment.endAt,
+        serviceName: services
+            .map((service) => service.name)
+            .join(" + "),
+        duration: totalDuration,
+        price: totalPrice,
+        status: appointment.status,
+        paymentMethod: appointment.paymentMethod ?? undefined,
         services,
     };
+}
+
+function compareStartTime(
+    a: Appointment,
+    b: Appointment
+): number {
+    return (
+        new Date(a.startAt).getTime() -
+        new Date(b.startAt).getTime()
+    );
 }
 
 export function useAppointments({
@@ -125,285 +89,189 @@ export function useAppointments({
     status,
     search,
 }: UseAppointmentsParams) {
-    const [
-        appointments,
-        setAppointments,
-    ] = useState<Appointment[]>([]);
+    const [appointments, setAppointments] = useState<Appointment[]>([]);
+    const [loading, setLoading] = useState(true);
 
-    const [
-        loading,
-        setLoading,
-    ] = useState(true);
-
-    /*
-     * -------------------------------------------------
-     * Carregar agendamentos
-     * -------------------------------------------------
+    /**
+     * Carrega os agendamentos e mantém a ordem cronológica.
      */
+    const loadAppointments = useCallback(async () => {
+        try {
+            setLoading(true);
 
-    const loadAppointments =
-        useCallback(async () => {
+            const response = await api.get<ApiAppointment[]>(
+                "/appointments"
+            );
+
+            const normalized = response.data
+                .map(normalizeAppointment)
+                .sort(compareStartTime);
+
+            setAppointments(normalized);
+        } catch (error) {
+            console.error(
+                "Erro ao carregar agendamentos:",
+                error
+            );
+
+            toast.error("Não foi possível carregar os agendamentos.");
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    /**
+     * Exclui um agendamento.
+     */
+    const handleDelete = useCallback(
+        async (appointment: Appointment) => {
             try {
-                setLoading(true);
+                await api.delete(`/appointments/${appointment.id}`);
 
-                const response =
-                    await api.get<
-                        ApiAppointment[]
-                    >("/appointments");
-
-                const normalized =
-                    response.data
-                        .map(
-                            normalizeAppointment
-                        )
-                        .sort(
-                            (a, b) =>
-                                new Date(
-                                    a.startAt
-                                ).getTime() -
-                                new Date(
-                                    b.startAt
-                                ).getTime()
-                        );
-
-                setAppointments(
-                    normalized
-                );
-            } catch (error) {
-                console.error(
-                    "Erro ao carregar agendamentos:",
-                    error
-                );
-            } finally {
-                setLoading(false);
-            }
-        }, []);
-
-    const handleDelete =
-    useCallback(
-        async (
-            appointment: Appointment,
-        ) => {
-            try {
-                await api.delete(
-                    `/appointments/${appointment.id}`,
+                setAppointments((current) =>
+                    current.filter(
+                        (item) => item.id !== appointment.id
+                    )
                 );
 
-                setAppointments(
-                    (current) =>
-                        current.filter(
-                            (item) =>
-                                item.id !==
-                                appointment.id,
-                        ),
-                );
-
-                toast.success(
-                    "Agendamento excluído",
-                );
+                toast.success("Agendamento excluído");
             } catch (error) {
                 console.error(
                     "Erro ao excluir agendamento:",
-                    error,
+                    error
                 );
 
                 toast.error(
-                    "Não foi possível excluir o agendamento.",
+                    "Não foi possível excluir o agendamento."
                 );
 
                 throw error;
             }
         },
-        [],
+        []
     );
 
-    /*
-     * -------------------------------------------------
-     * Polling
-     * -------------------------------------------------
+    /**
+     * Carregamento inicial e atualização periódica.
      */
-
     useEffect(() => {
-        const initialLoad =
-            window.setTimeout(() => {
-                void loadAppointments();
-            }, 0);
+        const initialLoad = window.setTimeout(() => {
+            void loadAppointments();
+        }, 0);
 
-        const interval =
-            window.setInterval(() => {
-                void loadAppointments();
-            }, 30_000);
+        const interval = window.setInterval(() => {
+            void loadAppointments();
+        }, 30_000);
 
         return () => {
-            window.clearTimeout(
-                initialLoad
-            );
-
-            window.clearInterval(
-                interval
-            );
+            window.clearTimeout(initialLoad);
+            window.clearInterval(interval);
         };
     }, [loadAppointments]);
 
-    /*
-     * -------------------------------------------------
-     * Filtros
-     * -------------------------------------------------
+    /**
+     * Filtra por data, status e pesquisa.
+     * Os resultados continuam ordenados por horário de início.
      */
+    const filteredAppointments = useMemo(() => {
+        const term = search.trim().toLowerCase();
 
-    const filteredAppointments =
-        useMemo(() => {
-            const term =
-                search
-                    .trim()
-                    .toLowerCase();
+        const today = getTodayKey();
+        const yesterday = shiftDateKey(today, -1);
+        const last3DaysStart = shiftDateKey(today, -2);
+        const last7DaysStart = shiftDateKey(today, -6);
 
-            const today =
-                getTodayKey();
+        return appointments
+            .filter((appointment) => {
+                const matchesStatus =
+                    status === "ALL" ||
+                    appointment.status === status;
 
-            const yesterday =
-                shiftDateKey(
-                    today,
-                    -1
-                );
+                const matchesSearch =
+                    !term ||
+                    appointment.customerName
+                        .toLowerCase()
+                        .includes(term) ||
+                    appointment.serviceName
+                        .toLowerCase()
+                        .includes(term) ||
+                    appointment.customerPhone.includes(term);
 
-            const last3DaysStart =
-                shiftDateKey(
-                    today,
-                    -2
-                );
+                let matchesDate = true;
 
-            const last7DaysStart =
-                shiftDateKey(
-                    today,
-                    -6
-                );
+                switch (dateFilter) {
+                    case "today":
+                        matchesDate =
+                            appointment.dateKey === today;
+                        break;
 
-            return appointments.filter(
-                (appointment) => {
-                    const matchesStatus =
-                        status === "ALL" ||
-                        appointment.status ===
-                            status;
+                    case "yesterday":
+                        matchesDate =
+                            appointment.dateKey === yesterday;
+                        break;
 
-                    const matchesSearch =
-                        !term ||
-                        appointment.customerName
-                            .toLowerCase()
-                            .includes(term) ||
-                        appointment.serviceName
-                            .toLowerCase()
-                            .includes(term) ||
-                        appointment.customerPhone
-                            .includes(term);
+                    case "last3":
+                        matchesDate =
+                            appointment.dateKey >= last3DaysStart &&
+                            appointment.dateKey <= today;
+                        break;
 
-                    let matchesDate =
-                        true;
+                    case "last7":
+                        matchesDate =
+                            appointment.dateKey >= last7DaysStart &&
+                            appointment.dateKey <= today;
+                        break;
 
-                    switch (dateFilter) {
-                        case "today":
-                            matchesDate =
-                                appointment.dateKey ===
-                                today;
-                            break;
+                    case "custom":
+                        // Mantém o comportamento atual do filtro personalizado.
+                        matchesDate = true;
+                        break;
 
-                        case "yesterday":
-                            matchesDate =
-                                appointment.dateKey ===
-                                yesterday;
-                            break;
-
-                        case "last3":
-                            matchesDate =
-                                appointment.dateKey >=
-                                    last3DaysStart &&
-                                appointment.dateKey <=
-                                    today;
-                            break;
-
-                        case "last7":
-                            matchesDate =
-                                appointment.dateKey >=
-                                    last7DaysStart &&
-                                appointment.dateKey <=
-                                    today;
-                            break;
-
-                        case "custom":
-                            matchesDate = true;
-                            break;
-
-                        case "all":
-                        default:
-                            matchesDate = true;
-                            break;
-                    }
-
-                    return (
-                        matchesStatus &&
-                        matchesSearch &&
-                        matchesDate
-                    );
+                    case "all":
+                    default:
+                        matchesDate = true;
+                        break;
                 }
-            );
-        }, [
-            appointments,
-            dateFilter,
-            search,
-            status,
-        ]);
 
-    /*
-     * -------------------------------------------------
-     * Estatísticas
-     * -------------------------------------------------
+                return (
+                    matchesStatus &&
+                    matchesSearch &&
+                    matchesDate
+                );
+            })
+            .sort(compareStartTime);
+    }, [appointments, dateFilter, search, status]);
+
+    /**
+     * Estatísticas: total de hoje e status do mês atual.
      */
-
-    const todayKey =
-        getTodayKey();
-
-    const currentMonthPrefix =
-        todayKey.slice(0, 7);
+    const todayKey = getTodayKey();
+    const currentMonthPrefix = todayKey.slice(0, 7);
 
     const stats = useMemo(() => {
-        const today =
-            appointments.filter(
-                (appointment) =>
-                    appointment.dateKey ===
-                        todayKey &&
-                    appointment.status !==
-                        "CANCELLED"
-            ).length;
+        const today = appointments.filter(
+            (appointment) =>
+                appointment.dateKey === todayKey &&
+                appointment.status !== "CANCELLED"
+        ).length;
 
-        const confirmed =
-            appointments.filter(
-                (appointment) =>
-                    appointment.dateKey.startsWith(
-                        currentMonthPrefix
-                    ) &&
-                    appointment.status ===
-                        "CONFIRMED"
-            ).length;
+        const confirmed = appointments.filter(
+            (appointment) =>
+                appointment.dateKey.startsWith(currentMonthPrefix) &&
+                appointment.status === "CONFIRMED"
+        ).length;
 
-        const pending =
-            appointments.filter(
-                (appointment) =>
-                    appointment.dateKey.startsWith(
-                        currentMonthPrefix
-                    ) &&
-                    appointment.status ===
-                        "PENDING"
-            ).length;
+        const pending = appointments.filter(
+            (appointment) =>
+                appointment.dateKey.startsWith(currentMonthPrefix) &&
+                appointment.status === "PENDING"
+        ).length;
 
-        const cancelled =
-            appointments.filter(
-                (appointment) =>
-                    appointment.dateKey.startsWith(
-                        currentMonthPrefix
-                    ) &&
-                    appointment.status ===
-                        "CANCELLED"
-            ).length;
+        const cancelled = appointments.filter(
+            (appointment) =>
+                appointment.dateKey.startsWith(currentMonthPrefix) &&
+                appointment.status === "CANCELLED"
+        ).length;
 
         return {
             today,
@@ -411,108 +279,77 @@ export function useAppointments({
             pending,
             cancelled,
         };
-    }, [
-        appointments,
-        currentMonthPrefix,
-        todayKey,
-    ]);
+    }, [appointments, currentMonthPrefix, todayKey]);
 
-    /*
-     * -------------------------------------------------
-     * Alterar status
-     * -------------------------------------------------
+    /**
+     * Atualiza o status de um agendamento.
      */
-
-    const handleStatusChange =
-        useCallback(
-            async (
-                appointmentId: string,
-                newStatus: AppointmentStatus
-            ) => {
-                try {
-                    await api.patch(
-                        `/appointments/${appointmentId}/status`,
-                        {
-                            status: newStatus,
-                        }
-                    );
-
-                    setAppointments(
-                        (current) =>
-                            current.map(
-                                (appointment) =>
-                                    appointment.id ===
-                                    appointmentId
-                                        ? {
-                                            ...appointment,
-                                            status:
-                                                newStatus,
-                                        }
-                                        : appointment
-                            )
-                    );
-
-                    const messages: Record<
-                        AppointmentStatus,
-                        string
-                    > = {
-                        PENDING:
-                            "Agendamento voltou para pendente.",
-                        CONFIRMED:
-                            "Agendamento confirmado com sucesso.",
-                        CANCELLED:
-                            "Agendamento cancelado com sucesso.",
-                        COMPLETED:
-                            "Agendamento marcado como concluído.",
-                    };
-
-                    toast.success(
-                        "Status atualizado",
-                        {
-                            description:
-                                messages[
-                                    newStatus
-                                ],
-                        }
-                    );
-                } catch (error) {
-                    console.error(
-                        "Erro ao atualizar status do agendamento:",
-                        error
-                    );
-
-                    toast.error(
-                        "Não foi possível atualizar o status.",
-                        {
-                            description:
-                                "Tente novamente.",
-                        }
-                    );
-
-                    throw error;
-                }
-            },
-            []
-        );
-
-    /*
-     * -------------------------------------------------
-     * Cancelar
-     * -------------------------------------------------
-     */
-
-    const handleCancel =
-        useCallback(
-            async (
-                appointment: Appointment
-            ) => {
-                await handleStatusChange(
-                    appointment.id,
-                    "CANCELLED"
+    const handleStatusChange = useCallback(
+        async (
+            appointmentId: string,
+            newStatus: AppointmentStatus
+        ) => {
+            try {
+                await api.patch(
+                    `/appointments/${appointmentId}/status`,
+                    { status: newStatus }
                 );
-            },
-            [handleStatusChange]
-        );
+
+                setAppointments((current) =>
+                    current.map((appointment) =>
+                        appointment.id === appointmentId
+                            ? {
+                                ...appointment,
+                                status: newStatus,
+                            }
+                            : appointment
+                    )
+                );
+
+                const messages: Record<
+                    AppointmentStatus,
+                    string
+                > = {
+                    PENDING: "Agendamento voltou para pendente.",
+                    CONFIRMED: "Agendamento confirmado com sucesso.",
+                    CANCELLED: "Agendamento cancelado com sucesso.",
+                    COMPLETED: "Agendamento marcado como concluído.",
+                };
+
+                toast.success("Status atualizado", {
+                    description: messages[newStatus],
+                });
+            } catch (error) {
+                console.error(
+                    "Erro ao atualizar status do agendamento:",
+                    error
+                );
+
+                toast.error(
+                    "Não foi possível atualizar o status.",
+                    {
+                        description: "Tente novamente.",
+                    }
+                );
+
+                throw error;
+            }
+        },
+        []
+    );
+
+    /**
+     * Cancela usando a mesma lógica de atualização de status.
+     */
+    const handleCancel = useCallback(
+        async (appointment: Appointment) => {
+            await handleStatusChange(
+                appointment.id,
+                "CANCELLED"
+            );
+        },
+        [handleStatusChange]
+    );
 
     return {
         appointments,
