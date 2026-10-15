@@ -8,13 +8,6 @@ export function formatCurrency(value: number | string) {
 }
 
 export function getStockStatus(product: Product) {
-    if (!product.trackStock) {
-        return {
-        label: "Sem controle",
-        className: "border-border bg-secondary text-muted-foreground",
-        };
-    }
-
     if (product.stockQuantity === 0) {
         return {
         label: "Sem estoque",
