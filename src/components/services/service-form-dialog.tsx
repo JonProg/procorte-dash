@@ -1,14 +1,13 @@
 "use client";
 
 import {
+    useRef,
     useState,
-    useRef
+    type ChangeEvent,
+    type FormEvent,
 } from "react";
 
-import {
-    ImagePlus,
-    X,
-} from "lucide-react";
+import Image from "next/image";
 
 import {
     Dialog,
@@ -18,145 +17,130 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 
 import {
-    Textarea,
-} from "@/components/ui/textarea";
+    ImagePlus,
+    Loader2,
+    Trash2,
+    Upload,
+    X,
+} from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import type { Service } from "./service-types";
-import Image from "next/image";
 
-const MAX_IMAGE_SIZE =
-  4 * 1024 * 1024;
+interface ServiceFormDialogProps {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    service?: Service | null;
+    onSubmit: (data: FormData) => Promise<void>;
+}
 
-const ACCEPTED_TYPES = [
+const MAX_IMAGE_SIZE = 4 * 1024 * 1024;
+
+const ACCEPTED_IMAGE_TYPES = [
     "image/jpeg",
     "image/png",
     "image/webp",
 ];
 
-interface ServiceFormDialogProps {
-    open: boolean;
+export function ServiceFormDialog(props: ServiceFormDialogProps) {
+    const { open, service } = props;
 
-    onOpenChange: (
-        open: boolean,
-    ) => void;
+    // Remonta o formulário ao abrir um serviço diferente,
+    // sem precisar de useEffect para redefinir os estados.
+    const formKey = open
+        ? service?.id ?? "new-service"
+        : "closed";
 
-    service?: Service | null;
+    return (
+        <ServiceFormDialogContent
+        key={formKey}
+        {...props}
+        />
+    );
+    }
 
-    onSubmit: (
-        formData: FormData,
-    ) => Promise<void>;
-}
-
-export function ServiceFormDialog({
+    function ServiceFormDialogContent({
     open,
     onOpenChange,
     service,
     onSubmit,
-}: ServiceFormDialogProps) {
-    const isEditing =
-        Boolean(service);
+    }: ServiceFormDialogProps) {
+    const isEditing = Boolean(service);
 
-    const [name, setName] =
-        useState(
-        service?.name ?? "",
-        );
+    const fileInputRef = useRef<HTMLInputElement>(null);
 
-    const [description, setDescription] =
-        useState(
+    const [name, setName] = useState(service?.name ?? "");
+    const [description, setDescription] = useState(
         service?.description ?? "",
-        );
+    );
+    const [durationMinutes, setDurationMinutes] = useState(
+        String(service?.durationMinutes ?? 30),
+    );
+    const [price, setPrice] = useState(
+        service?.price != null
+        ? String(service.price)
+        : "",
+    );
 
-    const [durationMinutes, setDurationMinutes] =
-        useState(
-        service
-            ? String(
-                service.durationMinutes,
-            )
-            : "",
-        );
+    const [image, setImage] = useState<File | null>(null);
+    const [preview, setPreview] = useState(
+        service?.imageUrl ?? "",
+    );
 
-    const [price, setPrice] =
-        useState(
-        service
-            ? String(service.price)
-            : "",
-        );
-
-    const [image, setImage] =
-        useState<File | null>(null);
-
-    const [preview, setPreview] =
-        useState<string | null>(
-        service?.imageUrl ?? null,
-        );
-
-    const [saving, setSaving] =
+    const [saving, setSaving] = useState(false);
+    const [error, setError] = useState("");
+    const [removeExistingImage, setRemoveExistingImage] =
         useState(false);
 
-    const [error, setError] =
-        useState("");
-    
-    const [
-        removeExistingImage,
-        setRemoveExistingImage,
-    ] = useState(false);
-    
-    const imageInputRef = useRef<HTMLInputElement>(null);
+    function handleOpenChange(nextOpen: boolean) {
+        if (saving) return;
+
+        if (!nextOpen) {
+        setError("");
+        }
+
+        onOpenChange(nextOpen);
+    }
 
     function handleImageChange(
-        event: React.ChangeEvent<HTMLInputElement>,
+        event: ChangeEvent<HTMLInputElement>,
     ) {
-        const file =
-            event.target.files?.[0];
+        const file = event.target.files?.[0];
 
         if (!file) return;
 
-        if (
-            !ACCEPTED_TYPES.includes(
-                file.type,
-            )
-        ) {
-            setError(
-                "Use uma imagem JPG, PNG ou WebP.",
-            );
-
-            event.target.value = "";
-            return;
-        }
-
-        if (
-            file.size >
-            MAX_IMAGE_SIZE
-        ) {
-            setError(
-                "A imagem deve ter no máximo 4 MB.",
-            );
-
-            event.target.value = "";
-            return;
-        }
-
         setError("");
-        setImage(file);
 
+        if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
+        setError(
+            "Formato inválido. Selecione uma imagem JPG, PNG ou WebP.",
+        );
+
+        event.target.value = "";
+        return;
+        }
+
+        if (file.size > MAX_IMAGE_SIZE) {
+        setError("A imagem deve ter no máximo 4 MB.");
+
+        event.target.value = "";
+        return;
+        }
+
+        setImage(file);
         setRemoveExistingImage(false);
 
-        const reader =
-            new FileReader();
+        const reader = new FileReader();
 
-        reader.onload = () => {
-            if (
-                typeof reader.result ===
-                "string"
-            ) {
-                setPreview(
-                    reader.result,
-                );
-            }
+        reader.onloadend = () => {
+        if (typeof reader.result === "string") {
+            setPreview(reader.result);
+        }
         };
 
         reader.readAsDataURL(file);
@@ -164,475 +148,420 @@ export function ServiceFormDialog({
 
     function removeImage() {
         setImage(null);
-        setPreview(null);
+        setPreview("");
 
-        if (service?.imageUrl) {
-            setRemoveExistingImage(true);
+        if (fileInputRef.current) {
+        fileInputRef.current.value = "";
         }
 
-        if (imageInputRef.current) {
-            imageInputRef.current.value = "";
-        }
+        setRemoveExistingImage(Boolean(service?.imageUrl));
     }
 
-    async function handleSubmit(
-        event: React.FormEvent,
-    ) {
+    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-
         setError("");
 
+        const parsedDuration = Number(durationMinutes);
+        const parsedPrice = Number(price.replace(",", "."));
+
         if (!name.trim()) {
-        setError(
-            "Informe o nome do serviço.",
-        );
+        setError("Informe o nome do serviço.");
         return;
         }
 
-        const duration =
-        Number(durationMinutes);
-
         if (
-            !Number.isInteger(duration) ||
-            duration <= 0
-            ) {
-            setError(
-                "Informe uma duração válida.",
-            );
-            return;
-        }
-
-        const numericPrice =
-        Number(price);
-
-        if (
-            Number.isNaN(
-                numericPrice,
-            ) ||
-            numericPrice < 0
+        !Number.isFinite(parsedDuration) ||
+        parsedDuration <= 0 ||
+        !Number.isInteger(parsedDuration)
         ) {
-        setError(
-            "Informe um preço válido.",
-        );
+        setError("Informe uma duração válida em minutos.");
         return;
+        }
+
+        if (
+        price.trim() === "" ||
+        !Number.isFinite(parsedPrice) ||
+        parsedPrice < 0
+        ) {
+        setError("Informe um preço válido.");
+        return;
+        }
+
+        const formData = new FormData();
+
+        formData.append("name", name.trim());
+        formData.append("description", description.trim());
+        formData.append(
+        "durationMinutes",
+        String(parsedDuration),
+        );
+        formData.append("price", String(parsedPrice));
+
+        if (image) {
+        formData.append("image", image);
+        }
+
+        if (removeExistingImage && !image) {
+        formData.append("removeImage", "true");
         }
 
         try {
-            setSaving(true);
-
-            const formData =
-                new FormData();
-
-            formData.append(
-                "name",
-                name.trim(),
-        );
-
-        formData.append(
-            "description",
-            description.trim(),
-        );
-
-        formData.append(
-            "durationMinutes",
-            String(duration),
-        );
-
-        formData.append(
-            "price",
-            numericPrice.toFixed(2),
-        );
-
-        if (image) {
-            formData.append(
-                "image",
-                image,
-            );
-        }
-
-        if (removeExistingImage) {
-            formData.append(
-                "removeImage",
-                "true",
-            );
-        }
+        setSaving(true);
 
         await onSubmit(formData);
 
         onOpenChange(false);
         } catch (err) {
-        console.error(err);
+        const message =
+            err instanceof Error
+            ? err.message
+            : "Não foi possível salvar o serviço.";
 
-        setError(
-            "Não foi possível salvar o serviço.",
-        );
+        setError(message);
         } finally {
         setSaving(false);
         }
     }
 
-
-return (
-    <Dialog
+    return (
+        <Dialog
         open={open}
-        onOpenChange={onOpenChange}
-    >
+        onOpenChange={handleOpenChange}
+        >
         <DialogContent
             className="
-                w-[calc(100vw-2rem)]
-                max-w-3xl
-                overflow-hidden
-                border-neutral-800
-                bg-[#0b0b0b]
-                p-0
-                text-white
+            flex max-h-[90dvh] w-[calc(100%-1.5rem)]
+            max-w-4xl flex-col gap-0 overflow-hidden
+            border-neutral-800 bg-[#0b0b0b] p-0 text-white
+            sm:rounded-2xl
             "
         >
-            {/* Header */}
-            <DialogHeader className="border-b border-neutral-900 px-6 py-5">
-                <DialogTitle className="text-xl font-semibold text-white">
-                    {isEditing
-                        ? "Editar serviço"
-                        : "Novo serviço"}
-                </DialogTitle>
+            <DialogHeader className="shrink-0 border-b border-neutral-800 px-5 py-5 text-left sm:px-6">
+            <DialogTitle className="text-lg font-semibold text-white">
+                {isEditing ? "Editar serviço" : "Novo serviço"}
+            </DialogTitle>
 
-                <DialogDescription className="text-sm text-neutral-500">
-                    {isEditing
-                        ? "Atualize as informações do serviço."
-                        : "Cadastre um novo serviço para sua barbearia."}
-                </DialogDescription>
+            <DialogDescription className="mt-1 text-sm text-neutral-400">
+                {isEditing
+                ? "Atualize as informações e a imagem deste serviço."
+                : "Preencha as informações para cadastrar um novo serviço."}
+            </DialogDescription>
             </DialogHeader>
 
-            {/* Conteúdo com scroll */}
-            <div className="max-h-[calc(90vh-150px)] overflow-y-auto">
-                <form
-                    onSubmit={handleSubmit}
-                    className="space-y-6 px-6 py-6"
-                >
-                    {/* Nome */}
+            <form
+            onSubmit={handleSubmit}
+            className="flex min-h-0 flex-1 flex-col"
+            >
+            {/* Conteúdo horizontal com rolagem apenas quando necessário */}
+            <div
+                className="
+                grid min-h-0 flex-1 grid-cols-1 gap-6
+                overflow-y-auto overscroll-contain px-5 py-5
+                sm:px-6
+                lg:grid-cols-[1fr_0.85fr] lg:gap-8
+                "
+            >
+                {/* Coluna esquerda: informações */}
+                <div className="space-y-5">
+                <div className="space-y-2">
+                    <Label
+                    htmlFor="service-name"
+                    className="text-sm text-neutral-200"
+                    >
+                    Nome do serviço
+                    </Label>
+
+                    <Input
+                    id="service-name"
+                    value={name}
+                    onChange={(event) =>
+                        setName(event.target.value)
+                    }
+                    placeholder="Ex.: Corte degradê"
+                    maxLength={100}
+                    required
+                    disabled={saving}
+                    className="
+                        h-11 border-neutral-800 bg-neutral-900
+                        text-white placeholder:text-neutral-500
+                        focus-visible:ring-emerald-500
+                    "
+                    />
+                </div>
+
+                <div className="space-y-2">
+                    <Label
+                    htmlFor="service-description"
+                    className="text-sm text-neutral-200"
+                    >
+                    Descrição
+                    <span className="ml-1 font-normal text-neutral-500">
+                        (opcional)
+                    </span>
+                    </Label>
+
+                    <Textarea
+                    id="service-description"
+                    value={description}
+                    onChange={(event) =>
+                        setDescription(event.target.value)
+                    }
+                    placeholder="Descreva o que está incluído neste serviço..."
+                    maxLength={500}
+                    rows={4}
+                    disabled={saving}
+                    className="
+                        min-h-28 resize-y border-neutral-800
+                        bg-neutral-900 text-white
+                        placeholder:text-neutral-500
+                        focus-visible:ring-emerald-500
+                    "
+                    />
+
+                    <p className="text-right text-xs text-neutral-500">
+                    {description.length}/500
+                    </p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                        <label
-                            htmlFor="service-name"
-                            className="block text-sm font-medium text-white/60"
-                        >
-                            Nome
-                        </label>
+                    <Label
+                        htmlFor="service-duration"
+                        className="text-sm text-neutral-200"
+                    >
+                        Duração
+                    </Label>
+
+                    <div className="relative">
+                        <Input
+                        id="service-duration"
+                        type="number"
+                        min={1}
+                        step={1}
+                        value={durationMinutes}
+                        onChange={(event) =>
+                            setDurationMinutes(event.target.value)
+                        }
+                        placeholder="30"
+                        required
+                        disabled={saving}
+                        className="
+                            h-11 border-neutral-800 bg-neutral-900
+                            pr-14 text-white
+                            focus-visible:ring-emerald-500
+                        "
+                        />
+
+                        <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-neutral-500">
+                        min
+                        </span>
+                    </div>
+                    </div>
+
+                    <div className="space-y-2">
+                    <Label
+                        htmlFor="service-price"
+                        className="text-sm text-neutral-200"
+                    >
+                        Preço
+                    </Label>
+
+                    <div className="relative">
+                        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-neutral-500">
+                        R$
+                        </span>
 
                         <Input
-                            id="service-name"
-                            value={name}
-                            onChange={(event) =>
-                                setName(
-                                    event.target.value,
-                                )
-                            }
-                            placeholder="Ex.: Corte Degradê"
-                            maxLength={100}
-                            className="
-                                h-11
-                                w-full
-                                border-neutral-800
-                                bg-[#090909]
-                                text-white
-                                placeholder:text-neutral-700
-                                focus-visible:border-emerald-500/50
-                                focus-visible:ring-emerald-500/10
-                            "
+                        id="service-price"
+                        type="number"
+                        min={0}
+                        step="0.01"
+                        value={price}
+                        onChange={(event) =>
+                            setPrice(event.target.value)
+                        }
+                        placeholder="35,00"
+                        required
+                        disabled={saving}
+                        className="
+                            h-11 border-neutral-800 bg-neutral-900
+                            pl-10 text-white
+                            focus-visible:ring-emerald-500
+                        "
                         />
                     </div>
+                    </div>
+                </div>
+                </div>
 
-                    {/* Descrição */}
-                    <div className="space-y-2">
-                        <label
-                            htmlFor="service-description"
-                            className="block text-sm font-medium text-white/60"
-                        >
-                            Descrição
-                            <span className="ml-1 text-neutral-700">
-                                (opcional)
-                            </span>
-                        </label>
+                {/* Coluna direita: imagem */}
+                <div className="space-y-3">
+                <div>
+                    <Label className="text-sm text-neutral-200">
+                    Imagem do serviço
+                    <span className="ml-1 font-normal text-neutral-500">
+                        (opcional)
+                    </span>
+                    </Label>
 
-                        <Textarea
-                            id="service-description"
-                            value={description}
-                            onChange={(event) =>
-                                setDescription(
-                                    event.target.value,
-                                )
-                            }
-                            placeholder="Descreva brevemente o serviço..."
-                            maxLength={500}
-                            className="
-                                min-h-28
-                                w-full
-                                resize-none
-                                border-neutral-800
-                                bg-[#090909]
-                                text-white
-                                placeholder:text-neutral-700
-                                focus-visible:border-emerald-500/50
-                                focus-visible:ring-emerald-500/10
-                            "
+                    <p className="mt-1 text-xs leading-relaxed text-neutral-500">
+                    JPG, PNG ou WebP. Tamanho máximo de 4 MB.
+                    </p>
+                </div>
+
+                {preview ? (
+                    <div className="space-y-3">
+                    <div className="relative aspect-4/3 w-full 
+                    overflow-hidden rounded-xl border border-neutral-800 bg-neutral-900">
+                        <Image
+                        src={preview}
+                        alt="Pré-visualização da imagem do serviço"
+                        fill
+                        unoptimized={preview.startsWith("data:")}
+                        className="object-cover"
+                        sizes="(max-width: 1024px) 100vw, 40vw"
                         />
 
-                        <div className="flex justify-end">
-                            <span className="text-xs text-neutral-700">
-                                {description.length}/500
-                            </span>
-                        </div>
-                    </div>
-
-                    {/* Duração + Preço */}
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        <div className="space-y-2">
-                            <label
-                                htmlFor="service-duration"
-                                className="block text-sm font-medium text-white/60"
-                            >
-                                Duração (min)
-                            </label>
-
-                            <div className="relative">
-                                <Input
-                                    id="service-duration"
-                                    type="number"
-                                    min="1"
-                                    value={
-                                        durationMinutes
-                                    }
-                                    onChange={(
-                                        event,
-                                    ) =>
-                                        setDurationMinutes(
-                                            event
-                                                .target
-                                                .value,
-                                        )
-                                    }
-                                    className="
-                                        h-11
-                                        w-full
-                                        border-neutral-800
-                                        bg-[#090909]
-                                        pr-20
-                                        text-white
-                                        focus-visible:border-emerald-500/50
-                                        focus-visible:ring-emerald-500/10
-                                    "
-                                />
-
-                                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-neutral-600">
-                                    minutos
-                                </span>
-                            </div>
-                        </div>
-
-                        <div className="space-y-2">
-                            <label
-                                htmlFor="service-price"
-                                className="block text-sm font-medium text-white/60"
-                            >
-                                Preço (R$)
-                            </label>
-
-                            <Input
-                                id="service-price"
-                                type="number"
-                                min="0"
-                                step="0.01"
-                                value={price}
-                                onChange={(event) =>
-                                    setPrice(
-                                        event.target
-                                            .value,
-                                    )
-                                }
-                                placeholder="35.00"
-                                className="
-                                    h-11
-                                    w-full
-                                    border-neutral-800
-                                    bg-[#090909]
-                                    text-white
-                                    placeholder:text-neutral-700
-                                    focus-visible:border-emerald-500/50
-                                    focus-visible:ring-emerald-500/10
-                                "
-                            />
-                        </div>
-                    </div>
-
-                    {/* Imagem */}
-                    <div className="space-y-2">
-                        <label className="block text-sm font-medium text-white/60">
-                            Imagem
-                            <span className="ml-1 text-neutral-700">
-                                (opcional)
-                            </span>
-                        </label>
-
-                        {preview ? (
-                            <div
-                                className="
-                                    relative
-                                    aspect-video
-                                    w-full
-                                    overflow-hidden
-                                    rounded-2xl
-                                    border
-                                    border-neutral-800
-                                    bg-black
-                                "
-                            >
-                                <Image
-                                    src={preview}
-                                    alt="Preview da imagem do serviço"
-                                    fill
-                                    unoptimized
-                                    className="object-cover"
-                                    sizes="(max-width: 768px) calc(100vw - 3rem), 768px"
-                                />
-
-                                <div className="absolute inset-0 bg-linear-to-t from-black/20 to-transparent" />
-
-                                <button
-                                    type="button"
-                                    onClick={
-                                        removeImage
-                                    }
-                                    className="
-                                        absolute
-                                        right-3
-                                        top-3
-                                        z-10
-                                        flex
-                                        h-9
-                                        w-9
-                                        items-center
-                                        justify-center
-                                        rounded-xl
-                                        border
-                                        border-white/10
-                                        bg-black/70
-                                        text-white
-                                        shadow-lg
-                                        backdrop-blur
-                                        transition
-                                        hover:bg-black
-                                    "
-                                >
-                                    <X size={17} />
-                                </button>
-                            </div>
-                        ) : (
-                            <label
-                                className="
-                                    flex
-                                    aspect-video
-                                    w-full
-                                    cursor-pointer
-                                    flex-col
-                                    items-center
-                                    justify-center
-                                    rounded-2xl
-                                    border
-                                    border-dashed
-                                    border-neutral-800
-                                    bg-[#090909]
-                                    transition
-                                    hover:border-emerald-500/40
-                                    hover:bg-emerald-500/5
-                                "
-                            >
-                                <ImagePlus
-                                    size={30}
-                                    className="text-neutral-600"
-                                />
-
-                                <span className="mt-3 text-sm font-medium text-neutral-400">
-                                    Adicionar imagem
-                                </span>
-
-                                <span className="mt-1 text-xs text-neutral-600">
-                                    JPG, PNG ou WebP
-                                    {" • "}
-                                    máximo 4 MB
-                                </span>
-
-                                <input
-                                    ref={imageInputRef}
-                                    type="file"
-                                    accept="image/jpeg,image/png,image/webp"
-                                    className="hidden"
-                                    onChange={
-                                        handleImageChange
-                                    }
-                                />
-                            </label>
-                        )}
-                    </div>
-
-                    {/* Erro */}
-                    {error && (
-                        <div className="rounded-xl border border-red-500/20 bg-red-500/5 px-4 py-3 text-sm text-red-400">
-                            {error}
-                        </div>
-                    )}
-
-                    {/* Botões */}
-                    <div className="flex flex-col gap-3 border-t border-neutral-900 pt-5 sm:flex-row sm:justify-end">
+                        <div className="absolute right-2 top-2 flex gap-2">
                         <Button
                             type="button"
-                            variant="ghost"
+                            size="icon"
+                            variant="secondary"
+                            title="Trocar imagem"
+                            aria-label="Trocar imagem"
                             disabled={saving}
                             onClick={() =>
-                                onOpenChange(
-                                    false,
-                                )
+                            fileInputRef.current?.click()
                             }
-                            className="
-                                h-11
-                                rounded-xl
-                                border
-                                border-neutral-800
-                                px-6
-                                text-sm
-                                font-medium
-                                text-neutral-400
-                                hover:bg-neutral-900
-                                hover:text-white
-                                sm:w-auto
-                            "
+                            className="h-9 w-9 border border-white/10 bg-black/70 text-white hover:bg-black"
                         >
-                            Cancelar
+                            <Upload className="h-4 w-4" />
                         </Button>
 
                         <Button
-                            type="submit"
+                            type="button"
+                            size="icon"
+                            variant="secondary"
+                            title="Remover imagem"
+                            aria-label="Remover imagem"
                             disabled={saving}
-                            className="
-                                h-11
-                                rounded-xl
-                                bg-emerald-500
-                                px-7
-                                text-sm
-                                font-semibold
-                                text-black
-                                hover:bg-emerald-400
-                                sm:w-auto
-                            "
+                            onClick={removeImage}
+                            className="h-9 w-9 border border-white/10 bg-black/70 text-white hover:bg-red-950 hover:text-red-300"
                         >
-                            {saving
-                                ? "Salvando..."
-                                : isEditing
-                                  ? "Salvar alterações"
-                                  : "Criar serviço"}
+                            <Trash2 className="h-4 w-4" />
                         </Button>
+                        </div>
                     </div>
-                </form>
+
+                    <p className="truncate text-xs text-neutral-500">
+                        {image?.name ??
+                        (service?.imageUrl
+                            ? "Imagem atual do serviço"
+                            : "Imagem selecionada")}
+                    </p>
+                    </div>
+                ) : (
+                    <button
+                    type="button"
+                    onClick={() =>
+                        fileInputRef.current?.click()
+                    }
+                    disabled={saving}
+                    className="
+                        flex aspect-4/3 w-full flex-col
+                        items-center justify-center gap-3
+                        rounded-xl border border-dashed
+                        border-neutral-700 bg-neutral-900/60
+                        px-5 text-center transition-colors
+                        hover:border-blue-500/60
+                        hover:bg-blue-500/5
+                        disabled:cursor-not-allowed disabled:opacity-50
+                    "
+                    >
+                    <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-neutral-800 bg-neutral-900">
+                        <ImagePlus className="h-6 w-6 text-blue-400" />
+                    </div>
+
+                    <div className="space-y-1">
+                        <p className="text-sm font-medium text-neutral-200">
+                        Adicionar imagem
+                        </p>
+
+                        <p className="text-xs text-neutral-500">
+                        Clique para selecionar um arquivo
+                        </p>
+                    </div>
+                    </button>
+                )}
+
+                <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={handleImageChange}
+                    className="hidden"
+                    disabled={saving}
+                />
+
+                {error && (
+                    <div
+                    role="alert"
+                    className="
+                        flex items-start gap-2 rounded-lg
+                        border border-red-500/20 bg-red-500/10
+                        px-3 py-2.5 text-sm text-red-300
+                    "
+                    >
+                    <X className="mt-0.5 h-4 w-4 shrink-0" />
+                    <p>{error}</p>
+                    </div>
+                )}
+                </div>
             </div>
+
+            {/* Botões alinhados à esquerda */}
+            <div className="flex shrink-0 flex-wrap justify-end gap-3
+            border-t border-neutral-800 bg-[#0b0b0b] px-5 py-4 sm:px-6">
+                <Button
+                type="button"
+                disabled={saving}
+                onClick={() => handleOpenChange(false)}
+                className="
+                    border-neutral-700 bg-transparent text-neutral-200
+                    text-[14px] py-5 w-45
+                    hover:bg-neutral-800 hover:text-white
+                "
+                >
+                Cancelar
+                </Button>
+
+                <Button
+                type="submit"
+                disabled={saving}
+                className="
+                    font-medium text-white
+                    border border-blue-600
+                    text-[14px] py-5 w-45
+                    bg-primary-hover
+                    hover:bg-primary
+                    hover:border-blue-500
+                    disabled:opacity-60
+                "
+                >
+                {saving ? (
+                    <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Salvando...
+                    </>
+                ) : isEditing ? (
+                    "Salvar alterações"
+                ) : (
+                    "Criar serviço"
+                )}
+                </Button>
+            </div>
+            </form>
         </DialogContent>
-    </Dialog>
-);
+        </Dialog>
+    );
 }

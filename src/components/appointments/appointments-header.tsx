@@ -1,16 +1,12 @@
 "use client";
 
 import { CalendarPlus, Plus } from "lucide-react";
-
 import { Button } from "@/components/ui/button";
+import { useDashboardAppointment } from "@/providers/dashboard-appointment-context";
 
-interface AppointmentsHeaderProps {
-    onNewAppointment?: () => void;
-}
-
-export function AppointmentsHeader({
-    onNewAppointment,
-}: AppointmentsHeaderProps) {
+export function AppointmentsHeader() {
+    const { openNewAppointment } = useDashboardAppointment();
+    
     return (
         <header className="border-b border-border pb-5">
             {/* Desktop */}
@@ -34,14 +30,7 @@ export function AppointmentsHeader({
                     </div>
 
                     <div>
-                        <h1
-                            className="
-                                text-2xl
-                                font-semibold
-                                tracking-tight
-                                text-foreground
-                            "
-                        >
+                        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
                             Meus Agendamentos
                         </h1>
 
@@ -53,7 +42,7 @@ export function AppointmentsHeader({
 
                 <Button
                     type="button"
-                    onClick={onNewAppointment}
+                    onClick={openNewAppointment}
                     className="
                         h-11
                         gap-2
@@ -76,7 +65,7 @@ export function AppointmentsHeader({
             <div className="flex sm:hidden">
                 <Button
                     type="button"
-                    onClick={onNewAppointment}
+                    onClick={openNewAppointment}
                     className="
                         h-10
                         w-full

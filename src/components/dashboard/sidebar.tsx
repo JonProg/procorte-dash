@@ -15,6 +15,8 @@ import {
     LayoutDashboard,
     Loader2,
     LogOut,
+    Smartphone,
+    PackageSearch,
     Scissors,
     Settings,
     Users,
@@ -23,11 +25,8 @@ import {
 } from "lucide-react";
 
 import { toast } from "sonner";
-
 import { Button } from "@/components/ui/button";
-
 import { api } from "@/lib/api";
-
 import { useDashboardMenu } from "@/providers/dashboard-menu-context";
 
 export function DashboardSidebar() {
@@ -91,12 +90,18 @@ export function DashboardSidebar() {
             label: "Financeiro",
         },
         {
+            href: "/dashboard/connection",
+            icon: <Smartphone size={17} />,
+            label: "Conexão",
+        },
+        {
+            href: "/dashboard/products",
+            icon: <PackageSearch size={17} />,
+            label: "Produtos",
+        },
+        {
             href: "/dashboard/settings",
-            icon: (
-                <Settings
-                    size={17}
-                />
-            ),
+            icon: <Settings size={17} />,
             label: "Configurações",
         },
     ];

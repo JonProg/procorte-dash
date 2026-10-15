@@ -1,630 +1,597 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import {
-    ChevronLeft,
-    ChevronRight,
-} from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { api } from "@/lib/api";
+import { toast } from "sonner";
 
 import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
 } from "@/components/ui/dialog";
 
 import { Button } from "@/components/ui/button";
 
-import { AppointmentSteps } from "./appointment-steps";
-
-import { AppointmentClientStep } from "./appointment-client-step";
-
-import { AppointmentServicesStep } from "./appointment-services-step";
-
-import { AppointmentScheduleStep } from "./appointment-schedule-step";
-
-import { services } from "./appointment-types";
-import { AppointmentStatus } from "@/components/appointments/appointment-types";
+import { AppointmentSteps } from "@/components/dashboard/new-appointment/appointment-steps";
+import { AppointmentClientStep } from "@/components/dashboard/new-appointment/appointment-client-step";
+import { AppointmentServicesStep } from "@/components/dashboard/new-appointment/appointment-services-step";
+import { AppointmentScheduleStep } from "@/components/dashboard/new-appointment/appointment-schedule-step";
 import { AppointmentStatusSelect } from "@/components/appointments/appointment-status-select";
 
-interface NewAppointmentDialogProps {
-    open: boolean;
-    onOpenChange: (open: boolean) => void;
-}
+type Customer = {
+  id: string;
+  name: string;
+  phone: string;
+  active: boolean;
+};
 
-/* -------------------------------------------------
- * Helpers de data
- * ------------------------------------------------- */
+type Service = {
+  id: string;
+  name: string;
+  description?: string | null;
+  durationMinutes: number;
+  price: number | string;
+  active: boolean;
+  imageUrl?: string | null;
+};
 
-function formatDateKey(date: Date) {
-    const year = date.getFullYear();
+type AppointmentStatus =
+  | "PENDING"
+  | "CONFIRMED"
+  | "CANCELLED"
+  | "COMPLETED";
 
-    const month = String(
-        date.getMonth() + 1
-    ).padStart(2, "0");
+type WeekDay = {
+  key: string;
+  date: Date;
+  dayName: string;
+  dayNumber: number;
+};
 
-    const day = String(
-        date.getDate()
-    ).padStart(2, "0");
+type AvailabilityResponse = {
+  availableSlots: string[];
+};
 
-    return `${year}-${month}-${day}`;
-}
+type Props = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onCreated?: () => void;
+};
 
-function getStartOfWeek(date: Date) {
+const formatDateKey = (date: Date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+};
+
+const addDays = (date: Date, days: number) => {
     const result = new Date(date);
+    result.setDate(result.getDate() + days);
+    return result;
+};
 
-    result.setDate(
-        result.getDate() - result.getDay()
-    );
-
+const getStartOfWeek = (date: Date) => {
+    const result = new Date(date);
     result.setHours(0, 0, 0, 0);
+    result.setDate(result.getDate() - result.getDay());
 
     return result;
-}
+};
 
-function addDays(
-    date: Date,
-    days: number
-) {
-    const result = new Date(date);
+const formatDuration = (minutes: number) => {
+    const hours = Math.floor(minutes / 60);
+    const remainingMinutes = minutes % 60;
 
-    result.setDate(
-        result.getDate() + days
-    );
+    if (hours === 0) return `${remainingMinutes} min`;
+    if (remainingMinutes === 0) return `${hours}h`;
 
-    return result;
-}
-
-/* -------------------------------------------------
- * Component
- * ------------------------------------------------- */
+    return `${hours}h ${remainingMinutes}min`;
+};
 
 export function NewAppointmentDialog({
     open,
     onOpenChange,
-}: NewAppointmentDialogProps) {
-    /* ---------------------------------------------
-     * Step
-     * --------------------------------------------- */
-
+    onCreated,
+}: Props) {
     const [step, setStep] = useState(1);
 
-    /* ---------------------------------------------
-     * Cliente
-     * --------------------------------------------- */
+    const [customers, setCustomers] = useState<Customer[]>([]);
+    const [services, setServices] = useState<Service[]>([]);
+
+    const [loadingCustomers, setLoadingCustomers] = useState(false);
+    const [loadingServices, setLoadingServices] = useState(false);
+    const [loadingSlots, setLoadingSlots] = useState(false);
+    const [saving, setSaving] = useState(false);
 
     const [clientId, setClientId] = useState("");
+    const [customerName, setCustomerName] = useState("");
+    const [whatsapp, setWhatsapp] = useState("");
 
-    const [customerName, setCustomerName] =
-        useState("");
+    const [selectedServices, setSelectedServices] = useState<string[]>([]);
+    const [availableTimes, setAvailableTimes] = useState<string[]>([]);
 
-    const [whatsapp, setWhatsapp] =
-        useState("");
-
-    /* ---------------------------------------------
-     * Serviços
-     * --------------------------------------------- */
-
-    const [selectedServices, setSelectedServices] =
-        useState<string[]>([]);
-    
     const [status, setStatus] = useState<AppointmentStatus>("PENDING");
-
-    /* ---------------------------------------------
-     * Horário
-     * --------------------------------------------- */
-
-    const [date, setDate] = useState("");
-
+    const [date, setDate] = useState(() => formatDateKey(new Date()));
     const [time, setTime] = useState("");
+    const [weekOffset, setWeekOffset] = useState(0);
 
-    const [weekOffset, setWeekOffset] =
-        useState(0);
+    const selectedServiceData = useMemo(
+        () => services.filter((service) => selectedServices.includes(service.id)),
+        [services, selectedServices],
+    );
 
-    /* ---------------------------------------------
-     * Reset ao fechar
-     * --------------------------------------------- */
+    const totalDuration = useMemo(
+        () =>
+        selectedServiceData.reduce(
+            (total, service) => total + service.durationMinutes,
+            0,
+        ),
+        [selectedServiceData],
+    );
 
-    useEffect(() => {
-        if (!open) {
-            const timeout = setTimeout(() => {
-                setStep(1);
+    const totalPrice = useMemo(
+        () =>
+        selectedServiceData.reduce(
+            (total, service) => total + Number(service.price),
+            0,
+        ),
+        [selectedServiceData],
+    );
 
-                setClientId("");
-                setCustomerName("");
-                setWhatsapp("");
-
-                setSelectedServices([]);
-                setStatus("PENDING");
-
-                setDate("");
-                setTime("");
-
-                setWeekOffset(0);
-            }, 200);
-
-            return () => clearTimeout(timeout);
-        }
-    }, [open]);
-
-    /* ---------------------------------------------
-     * Serviços selecionados
-     * --------------------------------------------- */
-
-    const selectedServiceData = useMemo(() => {
-        return services.filter((service) =>
-            selectedServices.includes(service.id)
-        );
-    }, [selectedServices]);
-
-    /* ---------------------------------------------
-     * Duração total
-     * --------------------------------------------- */
-
-    const totalDuration = useMemo(() => {
-        return selectedServiceData.reduce(
-            (total, service) =>
-                total +
-                service.durationMinutes,
-            0
-        );
-    }, [selectedServiceData]);
-
-    const formattedDuration = useMemo(() => {
-        const hours = Math.floor(
-            totalDuration / 60
-        );
-
-        const minutes =
-            totalDuration % 60;
-
-        if (hours === 0) {
-            return `${minutes}min`;
-        }
-
-        if (minutes === 0) {
-            return `${hours}h`;
-        }
-
-        return `${hours}h ${minutes}min`;
-    }, [totalDuration]);
-
-    /* ---------------------------------------------
-     * Calendário
-     * --------------------------------------------- */
-
-    const today = new Date();
-
-    const currentWeekStart = useMemo(() => {
+    const weekDays = useMemo<WeekDay[]>(() => {
         const start = getStartOfWeek(
-            new Date()
+        addDays(new Date(), weekOffset * 7),
         );
 
-        start.setDate(
-            start.getDate() +
-                weekOffset * 7
-        );
+        return Array.from({ length: 7 }, (_, index) => {
+        const day = addDays(start, index);
 
-        return start;
+        return {
+            key: formatDateKey(day),
+            date: day,
+            dayName: day.toLocaleDateString("pt-BR", {
+            weekday: "short",
+            }),
+            dayNumber: day.getDate(),
+        };
+        });
     }, [weekOffset]);
 
-    const weekDays = useMemo(() => {
-        return Array.from(
-            { length: 7 },
-            (_, index) =>
-                addDays(
-                    currentWeekStart,
-                    index
-                )
-        );
-    }, [currentWeekStart]);
+    const monthLabel = useMemo(() => {
+        const selectedWeek = weekDays[0]?.date ?? new Date();
 
-    const todayKey =
-        formatDateKey(today);
+        return selectedWeek.toLocaleDateString("pt-BR", {
+        month: "long",
+        year: "numeric",
+        });
+    }, [weekDays]);
 
-    const weekEnd = weekDays[6];
+    const todayKey = formatDateKey(new Date());
 
-    const weekLabel = `${String(
-        currentWeekStart.getDate()
-    ).padStart(2, "0")}/${String(
-        currentWeekStart.getMonth() + 1
-    ).padStart(2, "0")} a ${String(
-        weekEnd.getDate()
-    ).padStart(2, "0")}/${String(
-        weekEnd.getMonth() + 1
-    ).padStart(2, "0")}`;
+    const resetForm = useCallback(() => {
+        setStep(1);
+        setClientId("");
+        setCustomerName("");
+        setWhatsapp("");
+        setSelectedServices([]);
+        setAvailableTimes([]);
+        setStatus("PENDING");
+        setDate(formatDateKey(new Date()));
+        setTime("");
+        setWeekOffset(0);
+        setLoadingSlots(false);
+    }, []);
 
-    const monthLabel =
-        currentWeekStart.getMonth() ===
-        weekEnd.getMonth()
-            ? currentWeekStart.toLocaleDateString(
-                "pt-BR",
+    useEffect(() => {
+        if (!open) return;
+
+        let cancelled = false;
+
+        async function loadInitialData() {
+        setLoadingCustomers(true);
+        setLoadingServices(true);
+
+        try {
+            const [customersResponse, servicesResponse] = await Promise.all([
+            api.get<Customer[]>("/customers"),
+            api.get<Service[]>("/services"),
+            ]);
+
+            if (cancelled) return;
+
+            setCustomers(
+            customersResponse.data.filter((customer) => customer.active),
+            );
+
+            setServices(
+            servicesResponse.data.filter((service) => service.active),
+            );
+        } catch {
+            if (!cancelled) {
+            toast.error("Não foi possível carregar clientes e serviços.");
+            }
+        } finally {
+            if (!cancelled) {
+            setLoadingCustomers(false);
+            setLoadingServices(false);
+            }
+        }
+        }
+
+        void loadInitialData();
+
+        return () => {
+        cancelled = true;
+        };
+    }, [open]);
+
+    useEffect(() => {
+        if (
+        !open ||
+        step !== 3 ||
+        selectedServices.length === 0 ||
+        !date
+        ) {
+        return;
+        }
+
+        let cancelled = false;
+
+        async function loadAvailability() {
+        setLoadingSlots(true);
+
+        try {
+            const response = await api.get<AvailabilityResponse>(
+                "/appointments/availability",
                 {
-                    month: "long",
-                    year: "numeric",
-                }
-            )
-        : `${currentWeekStart.toLocaleDateString(
-                "pt-BR",
-                {
-                    month: "long",
-                }
-            )} / ${weekEnd.toLocaleDateString(
-                "pt-BR",
-                {
-                    month: "long",
-                }
-            )}`;
+                    params: {
+                        date,
+                        serviceIds: selectedServices.join(","),
+                    },
+                },
+            );
 
-    /* ---------------------------------------------
-     * Cliente
-     * --------------------------------------------- */
+            if (cancelled) return;
 
-    function handleClientChange(
+            const slots = response.data.availableSlots ?? [];
+
+            setAvailableTimes(slots);
+
+            setTime((currentTime) =>
+            slots.includes(currentTime) ? currentTime : "",
+            );
+        } catch {
+            if (!cancelled) {
+            setAvailableTimes([]);
+            setTime("");
+            toast.error(
+                "Não foi possível consultar os horários disponíveis.",
+            );
+            }
+        } finally {
+            if (!cancelled) {
+            setLoadingSlots(false);
+            }
+        }
+        }
+
+        void loadAvailability();
+
+        return () => {
+        cancelled = true;
+        };
+    }, [open, step, date, selectedServices]);
+
+    const handleClientChange = (
         id: string,
         name: string,
-        phone: string
-    ) {
+        phone: string,
+    ) => {
         setClientId(id);
-
         setCustomerName(name);
-
         setWhatsapp(phone);
-    }
+    };
 
-    /* ---------------------------------------------
-     * Serviços
-     * --------------------------------------------- */
-
-    function toggleService(
-        serviceId: string
-    ) {
-        setSelectedServices((current) => {
-            if (
-                current.includes(serviceId)
-            ) {
-                return current.filter(
-                    (id) =>
-                        id !== serviceId
-                );
-            }
-
-            return [
-                ...current,
-                serviceId,
-            ];
-        });
-    }
-
-    /* ---------------------------------------------
-     * Data
-     * --------------------------------------------- */
-
-    function handleDateChange(
-        newDate: string
-    ) {
-        setDate(newDate);
-
-        // Quando troca a data,
-        // o horário anterior deixa de valer.
-        setTime("");
-    }
-
-    /* ---------------------------------------------
-     * Navegação
-     * --------------------------------------------- */
-
-    function handleNext() {
-        if (step === 1) {
-            if (
-                !customerName.trim() ||
-                !whatsapp.trim()
-            ) {
-                return;
-            }
-
-            setStep(2);
-
-            return;
-        }
-
-        if (step === 2) {
-            if (
-                selectedServices.length ===
-                0
-            ) {
-                return;
-            }
-
-            setStep(3);
-        }
-    }
-
-    function handleBack() {
-        if (step > 1) {
-            setStep(
-                (current) =>
-                    current - 1
-            );
-        }
-    }
-
-    /* ---------------------------------------------
-     * Criar agendamento
-     * --------------------------------------------- */
-
-    function handleSubmit() {
-        if (!date || !time) {
-            return;
-        }
-
-        const data = {
-            clientId,
-            customerName,
-            whatsapp,
-            serviceIds:
-                selectedServices,
-            date,
-            time,
-            status,
-        };
-
-        console.log(
-            "Novo agendamento:",
-            data
+    const handleToggleService = (serviceId: string) => {
+        setSelectedServices((current) =>
+        current.includes(serviceId)
+            ? current.filter((id) => id !== serviceId)
+            : [...current, serviceId],
         );
 
-        onOpenChange(false);
-    }
+        setTime("");
+        setAvailableTimes([]);
+    };
 
-    /* ---------------------------------------------
-     * Render
-     * --------------------------------------------- */
+    const handleDateChange = (newDate: string) => {
+        setDate(newDate);
+        setTime("");
+        setAvailableTimes([]);
+    };
+
+    const handleNext = () => {
+        if (step === 1) {
+        if (!customerName.trim() || !whatsapp.trim()) {
+            toast.error("Informe o nome e o WhatsApp do cliente.");
+            return;
+        }
+
+        const digits = whatsapp.replace(/\D/g, "");
+
+        if (digits.length < 10 || digits.length > 13) {
+            toast.error("Informe um número de WhatsApp válido.");
+            return;
+        }
+        }
+
+        if (step === 2 && selectedServices.length === 0) {
+        toast.error("Selecione pelo menos um serviço.");
+        return;
+        }
+
+        setStep((current) => Math.min(current + 1, 3));
+    };
+
+    const handleSubmit = async () => {
+        if (!customerName.trim() || !whatsapp.trim()) {
+        toast.error("Confira os dados do cliente.");
+        setStep(1);
+        return;
+        }
+
+        if (selectedServices.length === 0) {
+        toast.error("Selecione pelo menos um serviço.");
+        setStep(2);
+        return;
+        }
+
+        if (!date || !time) {
+        toast.error("Selecione a data e o horário.");
+        return;
+        }
+
+        if (!availableTimes.includes(time)) {
+        toast.error("Esse horário não está mais disponível. Consulte novamente.");
+        return;
+        }
+
+        // Considera o fuso horário local do navegador.
+        // Se o navegador puder usar um fuso diferente da barbearia,
+        // converta usando o timezone configurado para a barbearia.
+        const startAt = new Date(`${date}T${time}:00`);
+
+        if (Number.isNaN(startAt.getTime())) {
+        toast.error("A data ou o horário informado é inválido.");
+        return;
+        }
+
+        setSaving(true);
+
+        try {
+        const response = await api.post("/appointments", {
+            customerName: customerName.trim(),
+            customerPhone: whatsapp.replace(/\D/g, ""),
+            startAt: startAt.toISOString(),
+            serviceIds: selectedServices,
+            paymentMethod: "CASH",
+        });
+
+        const createdAppointment = response.data;
+
+        if (status !== "PENDING") {
+            if (!createdAppointment?.id) {
+            throw new Error(
+                "O agendamento foi criado, mas a API não retornou seu identificador para atualizar o status.",
+            );
+            }
+
+            await api.patch(
+            `/appointments/${createdAppointment.id}/status`,
+            { status },
+            );
+        }
+
+        toast.success("Agendamento criado com sucesso!");
+
+        onOpenChange(false);
+        resetForm();
+        onCreated?.();
+        } catch (error: unknown) {
+        const message =
+            typeof error === "object" &&
+            error !== null &&
+            "response" in error
+            ? (
+                error as {
+                    response?: {
+                    data?: {
+                        message?: string | string[];
+                    };
+                    };
+                }
+                ).response?.data?.message
+            : undefined;
+
+        toast.error(
+            Array.isArray(message)
+            ? message.join(", ")
+            : typeof message === "string"
+                ? message
+                : "Não foi possível criar o agendamento.",
+        );
+        } finally {
+        setSaving(false);
+        }
+    };
+
+    const handleOpenChange = (nextOpen: boolean) => {
+        if (!nextOpen && !saving) {
+        resetForm();
+        }
+
+        onOpenChange(nextOpen);
+    };
 
     return (
-        <Dialog
-            open={open}
-            onOpenChange={onOpenChange}
+        <Dialog open={open} onOpenChange={handleOpenChange}>
+        <DialogContent
+            className="
+            flex max-h-[92dvh] w-[calc(100%-1rem)] max-w-2xl
+            flex-col gap-0 overflow-hidden rounded-2xl
+            border-border bg-background p-0 shadow-2xl
+            sm:w-[calc(100%-2rem)]
+            "
         >
-            <DialogContent
-                className="
-                    w-[calc(100%-2rem)]
-                    max-w-130
-                    sm:max-w-130
-                    border-neutral-800
-                    bg-[#090909]
-                    p-0
-                    text-white
-                    shadow-2xl
-                "
+            {/* Cabeçalho */}
+            <DialogHeader className="shrink-0 border-b border-border px-5 py-5 text-left sm:px-7 sm:py-5">
+                <DialogTitle className="text-[21px] font-semibold  sm:text-[21px]">
+                    Novo agendamento
+                </DialogTitle>
+
+                <DialogDescription className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+                    Selecione o cliente, os serviços e o horário.
+                </DialogDescription>
+            </DialogHeader>
+
+            {/* Etapas */}
+            <div className="shrink-0 border-b border-border px-4 py-4 sm:px-7 sm:py-5">
+            <AppointmentSteps currentStep={step} />
+            </div>
+
+            {/* Conteúdo rolável */}
+            <div
+            key={step}
+            className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-6 sm:px-7 sm:py-7"
             >
-                {/* --------------------------------
-                 * Header
-                 * -------------------------------- */}
+            {step === 1 && (
+                <AppointmentClientStep
+                clients={customers}
+                loading={loadingCustomers}
+                clientId={clientId}
+                customerName={customerName}
+                whatsapp={whatsapp}
+                onClientChange={handleClientChange}
+                onNameChange={setCustomerName}
+                onWhatsappChange={setWhatsapp}
+                />
+            )}
 
-                <div className="px-6 pt-6">
-                    <DialogHeader>
-                        <DialogTitle className="text-xl font-bold">
-                            Novo agendamento
-                        </DialogTitle>
+            {step === 2 && (
+                <AppointmentServicesStep
+                services={services}
+                loading={loadingServices}
+                selectedServices={selectedServices}
+                onToggleService={handleToggleService}
+                />
+            )}
 
-                        <DialogDescription className="text-sm text-neutral-400">
-                            Crie um novo horário para um cliente.
-                        </DialogDescription>
-                    </DialogHeader>
+            {step === 3 && (
+                <div className="space-y-7">
+                <AppointmentScheduleStep
+                    date={date}
+                    time={time}
+                    weekDays={weekDays}
+                    monthLabel={monthLabel}
+                    todayKey={todayKey}
+                    weekOffset={weekOffset}
+                    customerName={customerName}
+                    selectedServiceData={selectedServiceData}
+                    formattedDuration={formatDuration(totalDuration)}
+                    availableTimes={availableTimes}
+                    loadingSlots={loadingSlots}
+                    onDateChange={handleDateChange}
+                    onTimeChange={setTime}
+                    onPreviousWeek={() =>
+                    setWeekOffset((value) => value - 1)
+                    }
+                    onNextWeek={() =>
+                    setWeekOffset((value) => value + 1)
+                    }
+                />
 
-                    <AppointmentSteps
-                        currentStep={step}
+                <section className="space-y-5 rounded-xl border border-border bg-card/50 p-4 sm:p-5">
+                    <div className="space-y-2">
+                    <h3 className="text-sm font-semibold text-foreground">
+                        Status do agendamento
+                    </h3>
+
+                    <AppointmentStatusSelect
+                        value={status}
+                        onChange={setStatus}
+                        disabled={saving}
                     />
-                </div>
-
-                {/* --------------------------------
-                 * Conteúdo
-                 * -------------------------------- */}
-
-                <div className="max-h-[55vh] overflow-y-auto px-3 py-3">
-                    {/* STEP 1 */}
-                    {step === 1 && (
-                        <AppointmentClientStep
-                            clientId={clientId}
-                            customerName={
-                                customerName
-                            }
-                            whatsapp={whatsapp}
-                            onClientChange={
-                                handleClientChange
-                            }
-                            onNameChange={
-                                setCustomerName
-                            }
-                            onWhatsappChange={
-                                setWhatsapp
-                            }
-                        />
-                    )}
-
-                    {/* STEP 2 */}
-                    {step === 2 && (
-                        <AppointmentServicesStep
-                            selectedServices={
-                                selectedServices
-                            }
-                            onToggleService={
-                                toggleService
-                            }
-                        />
-                    )}
-
-                    {/* STEP 3 */}
-                    {step === 3 && (
-                        <><AppointmentScheduleStep
-                            date={date}
-                            time={time}
-                            weekDays={weekDays}
-                            monthLabel={monthLabel}
-                            weekLabel={weekLabel}
-                            todayKey={todayKey}
-                            weekOffset={weekOffset}
-                            customerName={customerName}
-                            selectedServiceData={selectedServiceData}
-                            formattedDuration={formattedDuration}
-                            onDateChange={handleDateChange}
-                            onTimeChange={setTime}
-                            onPreviousWeek={() => setWeekOffset(
-                                (current) => current -
-                                    1
-                            )}
-                            onNextWeek={() => setWeekOffset(
-                                (current) => current +
-                                    1
-                            )} />
-                            <div className="mt-4 rounded-xl border border-neutral-800 bg-[#0d0d0d] p-4">
-                                <div className="mb-3">
-                                    <p className="text-sm font-medium text-white">
-                                    Status do agendamento
-                                    </p>
-
-                                    <p className="mt-1 text-xs text-neutral-500">
-                                    Escolha como este agendamento deve começar.
-                                    </p>
-                                </div>
-
-                                <AppointmentStatusSelect
-                                    value={status}
-                                    onChange={setStatus}
-                                />
-                            </div>
-                            </>
-                        
-                    )}
-                </div>
-
-                {/* --------------------------------
-                 * Footer
-                 * -------------------------------- */}
-
-                <DialogFooter
-                    className="
-                        border-t
-                        border-neutral-800
-                        bg-[#171616]
-                        px-6
-                        py-3
-                    "
-                >
-                    <div className="flex w-full items-center justify-between gap-3">
-                        {/* Voltar / Cancelar */}
-                        {step > 1 ? (
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                onClick={
-                                    handleBack
-                                }
-                                className="
-                                    px-4
-                                    text-[14px]
-                                    font-medium
-                                    text-white
-                                    hover:bg-neutral-900
-                                    hover:text-white
-                                    hover:cursor-pointer
-                                "
-                            >
-                                <ChevronLeft
-                                    size={16}
-                                />
-
-                                Voltar
-                            </Button>
-                        ) : (
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                onClick={() =>
-                                    onOpenChange(
-                                        false
-                                    )
-                                }
-                                className="
-                                    px-4
-                                    text-[14px]
-                                    font-medium
-                                    text-white/50
-                                    hover:bg-neutral-900
-                                    hover:text-white
-                                    hover:cursor-pointer
-                                "
-                            >
-                                Cancelar
-                            </Button>
-                        )}
-
-                        {/* Próximo / Criar */}
-                        {step < 3 ? (
-                            <Button
-                                type="button"
-                                onClick={
-                                    handleNext
-                                }
-                                disabled={
-                                    (step ===
-                                        1 &&
-                                        (!customerName.trim() ||
-                                            !whatsapp.trim())) ||
-                                    (step ===
-                                        2 &&
-                                        selectedServices.length ===
-                                            0)
-                                }
-                                className="
-                                    bg-emerald-500
-                                    px-6
-                                    py-5
-                                    text-[14px]
-                                    font-semibold
-                                    text-black
-                                    hover:bg-emerald-400
-                                    disabled:cursor-not-allowed
-                                    disabled:opacity-40
-                                "
-                            >
-                                Próximo
-
-                                <ChevronRight
-                                    size={16}
-                                />
-                            </Button>
-                        ) : (
-                            <Button
-                                type="button"
-                                onClick={
-                                    handleSubmit
-                                }
-                                disabled={
-                                    !date ||
-                                    !time
-                                }
-                                className="
-                                    bg-emerald-500
-                                    px-6
-                                    py-5
-                                    text-[14px]
-                                    font-semibold
-                                    text-black
-                                    hover:bg-emerald-400
-                                    disabled:cursor-not-allowed
-                                    disabled:opacity-40
-                                "
-                            >
-                                Criar agendamento
-                            </Button>
-                        )}
                     </div>
-                </DialogFooter>
-            </DialogContent>
+
+                    <div className="border-t border-border" />
+
+                    <div className="flex items-center justify-between gap-4 text-sm">
+                    <span className="text-muted-foreground">
+                        Duração total
+                    </span>
+
+                    <span className="font-medium text-foreground">
+                        {formatDuration(totalDuration)}
+                    </span>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-4">
+                    <span className="text-sm text-muted-foreground">
+                        Valor total
+                    </span>
+
+                    <span className="text-lg font-bold tracking-tight text-foreground">
+                        {totalPrice.toLocaleString("pt-BR", {
+                        style: "currency",
+                        currency: "BRL",
+                        })}
+                    </span>
+                    </div>
+                </section>
+                </div>
+            )}
+            </div>
+
+            {/* Rodapé */}
+            <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border bg-background px-5 py-4 sm:px-7 sm:py-5">
+            <Button
+                type="button"
+                className="min-w-38 sm:min-w-50 min-h-10 bg-red-800 font-medium"
+                disabled={saving}
+                onClick={() => {
+                if (step === 1) {
+                    handleOpenChange(false);
+                } else {
+                    setStep((current) => current - 1);
+                }
+                }}
+            >
+                {step === 1 ? "Cancelar" : "Voltar"}
+            </Button>
+
+            {step < 3 ? (
+                <Button
+                    className="min-w-38 sm:min-w-50 min-h-10 bg-primary hover:bg-primary-hover"
+                    onClick={handleNext}
+                    disabled={saving}
+                >
+                    Continuar
+                </Button>
+            ) : (
+                <Button
+                type="button"
+                className="min-w-38 sm:min-w-50 min-h-10 bg-primary hover:bg-primary-hover"
+                onClick={handleSubmit}
+                disabled={saving || loadingSlots}
+                >
+                    {saving ? "Salvando..." : "Criar agendamento"}
+                </Button>
+            )}
+            </div>
+        </DialogContent>
         </Dialog>
     );
 }

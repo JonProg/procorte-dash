@@ -17,6 +17,7 @@ import { DeleteServiceDialog } from "@/components/services/delete-service-dialog
 import type { Service } from "@/components/services/service-types";
 
 import { useServices } from "@/components/services/use-services";
+import { DashboardPage } from "@/components/dashboard/dashboard-page";
 
 export default function ServicesPage() {
     const {
@@ -87,7 +88,7 @@ export default function ServicesPage() {
     }
 
     return (
-        <div className="space-y-6">
+        <DashboardPage>
             {/* ============================================ */}
             {/* HEADER DESKTOP */}
             {/* ============================================ */}
@@ -123,12 +124,7 @@ export default function ServicesPage() {
 
                     <div>
                         <h1
-                            className="
-                                text-2xl
-                                font-bold
-                                tracking-tight
-                                text-foreground
-                            "
+                            className="text-2xl font-semibold tracking-tight text-foreground"
                         >
                             Serviços
                         </h1>
@@ -339,6 +335,6 @@ export default function ServicesPage() {
                 }}
                 onConfirm={handleDelete}
             />
-        </div>
+        </DashboardPage>
     );
 }

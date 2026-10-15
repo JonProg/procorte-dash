@@ -819,6 +819,7 @@ export function AppointmentCard({
                     <DialogContent
                         className="
                             w-[calc(100%-2rem)]
+                            p-10
                             max-w-md
                             border
                             border-border
@@ -841,10 +842,9 @@ export function AppointmentCard({
                             </DialogDescription>
                         </DialogHeader>
 
-                        <DialogFooter className="gap-2">
+                        <DialogFooter className="flex-row justify-end space-x-4">
                             <Button
                                 type="button"
-                                variant="ghost"
                                 disabled={deleting}
                                 onClick={() =>
                                     setDeleteDialogOpen(false)
@@ -853,7 +853,7 @@ export function AppointmentCard({
                                     h-11
                                     px-5
                                     text-sm
-                                    text-muted-foreground
+                                    text-white/70
                                     hover:bg-card-hover
                                     hover:text-foreground
                                 "

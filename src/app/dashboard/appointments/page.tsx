@@ -11,7 +11,7 @@ import {
 } from "@/components/appointments/appointments-filters";
 import { AppointmentList } from "@/components/appointments/appointment-list";
 import { useAppointments } from "@/components/appointments/use-appointments";
-import { useDashboardAppointment } from "@/providers/dashboard-appointment-context";
+import { DashboardPage } from "@/components/dashboard/dashboard-page";
 
 export default function AppointmentsPage() {
     const [dateFilter, setDateFilter] =
@@ -19,8 +19,6 @@ export default function AppointmentsPage() {
 
     const [status, setStatus] = useState("ALL");
     const [search, setSearch] = useState("");
-
-    const { openNewAppointment } = useDashboardAppointment();
 
     const {
         filteredAppointments,
@@ -36,13 +34,8 @@ export default function AppointmentsPage() {
     });
 
     return (
-        <div className="space-y-6">
-            <div className="hidden md:block">
-                <AppointmentsHeader
-                    onNewAppointment={openNewAppointment}
-                />
-            </div>
-
+        <DashboardPage>
+            <AppointmentsHeader/>
             <AppointmentsStats
                 today={stats.today}
                 confirmed={stats.confirmed}
@@ -74,6 +67,6 @@ export default function AppointmentsPage() {
                     onDelete={handleDelete}
                 />
             )}
-        </div>
+        </DashboardPage>
     );
 }

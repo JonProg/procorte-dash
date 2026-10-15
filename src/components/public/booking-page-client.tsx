@@ -77,7 +77,7 @@ export function BookingPageClient({
     const [bookingStage, setBookingStage] =
         useState<BookingStage>(
         "services",
-        );
+    );
 
     const [
         selectedServiceIds,
