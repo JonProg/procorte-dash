@@ -89,11 +89,11 @@ export function DashboardSidebar() {
             ),
             label: "Financeiro",
         },
-        {
-            href: "/dashboard/connection",
-            icon: <Smartphone size={17} />,
-            label: "Conexão",
-        },
+        //{
+            //href: "/dashboard/connection",
+            //icon: <Smartphone size={17} />,
+            //label: "Conexão",
+        //},
         {
             href: "/dashboard/products",
             icon: <PackageSearch size={17} />,

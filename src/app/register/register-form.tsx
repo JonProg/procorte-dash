@@ -130,24 +130,15 @@ export function RegisterForm() {
             return;
         }
 
-        if (
-            password.length < 6
-        ) {
-            toast.error(
-                "Senha inválida",
-                {
-                    description:
-                        "A senha deve ter pelo menos 6 caracteres.",
-                },
-            );
+        if (password.length < 8) {
+            toast.error("Senha inválida", {
+                description: "A senha deve ter pelo menos 8 caracteres.",
+            });
 
             return;
         }
 
-        if (
-            password !==
-            confirmPassword
-        ) {
+        if ( password !==confirmPassword ) {
             toast.error(
                 "As senhas não coincidem",
                 {
@@ -403,7 +394,7 @@ export function RegisterForm() {
                 </div>
 
                 <p className="text-xs text-neutral-700">
-                    Use pelo menos 6 caracteres.
+                    Use pelo menos 8 caracteres.
                 </p>
             </div>
 

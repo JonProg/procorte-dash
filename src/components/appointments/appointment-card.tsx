@@ -205,30 +205,13 @@ export function AppointmentCard({
                 {/* ================================================= */}
                 {/* MOBILE */}
                 {/* ================================================= */}
-
-                <div className="p-4 md:hidden">
-                    {/* Cliente + data/horário */}
-
-                    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4">
-
-                        {/* Cliente */}
-
-                        <div className="flex min-w-0 items-center gap-3">
-                            <div
-                                className="
-                                    flex
-                                    h-10
-                                    w-10
-                                    shrink-0
-                                    items-center
-                                    justify-center
-                                    rounded-full
-                                    bg-primary/10
-                                    text-sm
-                                    font-semibold
-                                    text-primary
-                                "
-                            >
+                
+                <div className="p-3.5 md:hidden">
+                    {/* Cliente e horário */}
+                    <div className="flex items-start justify-between gap-3">
+                        <div className="flex min-w-0 items-center gap-2.5">
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center
+                            rounded-full bg-primary/10 text-sm font-semibold text-primary">
                                 {initial}
                             </div>
 
@@ -237,9 +220,9 @@ export function AppointmentCard({
                                     {appointment.customerName}
                                 </p>
 
-                                <div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
-                                    <Phone size={12} />
-
+                                <div className="mt-1 flex min-w-0 items-center gap-1.5 text-xs
+                                text-muted-foreground">
+                                    <Phone size={12} className="shrink-0" />
                                     <span className="truncate">
                                         {appointment.customerPhone}
                                     </span>
@@ -247,23 +230,14 @@ export function AppointmentCard({
                             </div>
                         </div>
 
-                        {/* Data / horário */}
-
                         <div className="shrink-0 text-right">
-                            <div className="flex items-center justify-end gap-1.5 text-[11px] text-muted-foreground">
-                                <CalendarDays size={13} />
-
-                                <span>
-                                    {appointment.date}
-                                </span>
+                            <div className="flex items-center justify-end gap-1 text-[11px] text-muted-foreground">
+                                <CalendarDays size={12} />
+                                <span>{appointment.date}</span>
                             </div>
 
-                            <div className="mt-1 flex items-center justify-end gap-1.5">
-                                <Clock3
-                                    size={14}
-                                    className="text-primary"
-                                />
-
+                            <div className="mt-1 flex items-center justify-end gap-1">
+                                <Clock3 size={13} className="text-primary" />
                                 <span className="text-base font-bold text-foreground">
                                     {appointment.time}
                                 </span>
@@ -271,189 +245,144 @@ export function AppointmentCard({
                         </div>
                     </div>
 
-                    {/* Serviço */}
+                    {/* Serviço e preço */}
+                    <div className="mt-4 flex items-end justify-between gap-3">
+                        <div className="min-w-0">
+                            <p className="truncate text-sm font-semibold text-foreground">
+                                {appointment.serviceName}
+                            </p>
 
-                    <div className="mt-5 min-w-0">
-                        <p className="truncate text-sm font-semibold text-foreground">
-                            {appointment.serviceName}
-                        </p>
-
-                        <div className="mt-1 flex items-center gap-2 text-xs">
-                            <span className="text-muted-foreground">
+                            <p className="mt-1 text-xs text-muted-foreground">
                                 {appointment.duration} min
-                            </span>
-
-                            <span className="text-border">
-                                •
-                            </span>
-
-                            <span className="font-semibold text-[13px] text-white">
-                                R${" "}
-                                {appointment.price
-                                    .toFixed(2)
-                                    .replace(".", ",")}
-                            </span>
+                            </p>
                         </div>
+
+                        <p className="shrink-0 text-sm font-semibold text-foreground">
+                            {appointment.price.toLocaleString("pt-BR", {
+                                style: "currency",
+                                currency: "BRL",
+                            })}
+                        </p>
                     </div>
 
-                    {/* Status + ações */}
+                    {/* Rodapé mobile */}
+                    <div className="mt-4 border-t border-border pt-3">
+                        {/* Status e menu */}
+                        <div className="flex items-center justify-between gap-3">
+                            <div className="flex gap-3 min-w-0">
+                                <div
+                                    className={`
+                                        inline-flex max-w-full items-center gap-1.5
+                                        rounded-full border px-2.5 py-1.5
+                                        text-[11px] font-semibold
+                                        ${status.className}
+                                    `}
+                                >
+                                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" />
+                                    <span className="truncate">{status.label}</span>
+                                </div>
 
-                    <div
-                        className="
-                            mt-5
-                            flex
-                            items-center
-                            justify-between
-                            gap-3
-                            border-t
-                            border-border
-                            pt-3
-                        "
-                    >
-                        {/* Status / pagamento */}
-
-                        <div className="min-w-0">
-                            <div
-                                className={`
-                                    inline-flex
-                                    items-center
-                                    gap-2
-                                    rounded-full
-                                    border
-                                    px-3
-                                    py-1.5
-                                    text-[11px]
-                                    font-semibold
-                                    ${status.className}
-                                `}
-                            >
-                                <span className="h-1.5 w-1.5 rounded-full bg-current" />
-
-                                {status.label}
+                                {appointment.paymentMethod && (
+                                    <p className="mt-1.5 text-[13px] text-muted-foreground">
+                                        {getPaymentMethodLabel(appointment.paymentMethod)?.toUpperCase()}
+                                    </p>
+                                )}
                             </div>
-
-                            {appointment.paymentMethod && (
-                                <p className="mt-1.5 text-[11px] text-muted-foreground">
-                                    {getPaymentMethodLabel(
-                                        appointment.paymentMethod,
-                                    )}
-                                </p>
-                            )}
-                        </div>
-
-                        {/* Ações */}
-
-                        <div className="flex shrink-0 items-center gap-2">
-                            <button
-                                type="button"
-                                onClick={() =>
-                                    setDetailsDialogOpen(true)
-                                }
-                                className="
-                                    inline-flex
-                                    h-9
-                                    items-center
-                                    justify-center
-                                    gap-2
-                                    rounded-xl
-                                    border
-                                    border-border
-                                    bg-secondary
-                                    px-3
-                                    text-xs
-                                    font-semibold
-                                    text-foreground
-                                    transition-all
-                                    duration-200
-                                    hover:border-primary
-                                    hover:bg-card-hover
-                                "
-                            >
-                                <Eye size={15} />
-
-                                <span>
-                                    Detalhes
-                                </span>
-                            </button>
 
                             <DropdownMenu>
                                 <DropdownMenuTrigger
+                                    aria-label="Mais opções do agendamento"
                                     className="
-                                        flex
-                                        h-9
-                                        w-9
-                                        items-center
-                                        justify-center
-                                        rounded-xl
-                                        text-muted-foreground
-                                        outline-none
-                                        transition-colors
-                                        hover:bg-card-hover
-                                        hover:text-foreground
+                                        flex h-10 w-10 shrink-0 items-center
+                                        justify-center rounded-xl border border-border
+                                        text-muted-foreground transition-colors
+                                        hover:bg-card-hover hover:text-foreground
                                     "
                                 >
-                                    <MoreHorizontal size={17} />
+                                    <MoreHorizontal size={18} />
                                 </DropdownMenuTrigger>
 
                                 <DropdownMenuContent
                                     align="end"
-                                    className="
-                                        w-48
-                                        border-border
-                                        bg-card
-                                        text-foreground
-                                    "
+                                    className="w-48 border-border bg-card text-foreground"
                                 >
                                     {onDelete && (
                                         <DropdownMenuItem
-                                            onClick={() =>
-                                                setDeleteDialogOpen(true)
-                                            }
-                                            className="
-                                                cursor-pointer
-                                                text-destructive
-                                                focus:bg-destructive/10
-                                                focus:text-destructive
-                                            "
+                                            onClick={() => setDeleteDialogOpen(true)}
+                                            className="cursor-pointer text-destructive focus:bg-destructive/10 focus:text-destructive"
                                         >
                                             <Trash2 size={16} />
-
                                             Excluir
                                         </DropdownMenuItem>
                                     )}
 
-                                    {canCancel &&
-                                        onCancel && (
-                                            <DropdownMenuItem
-                                                onClick={() =>
-                                                    setCancelDialogOpen(true)
-                                                }
-                                                className="
-                                                    cursor-pointer
-                                                    text-warning
-                                                    focus:bg-warning/10
-                                                    focus:text-warning
-                                                "
-                                            >
-                                                <X size={16} />
-
-                                                Cancelar
-                                            </DropdownMenuItem>
-                                        )}
+                                    {canCancel && onCancel && (
+                                        <DropdownMenuItem
+                                            onClick={() => setCancelDialogOpen(true)}
+                                            className="cursor-pointer text-warning focus:bg-warning/10 focus:text-warning"
+                                        >
+                                            <X size={16} />
+                                            Cancelar
+                                        </DropdownMenuItem>
+                                    )}
 
                                     {!canCancel && (
-                                        <DropdownMenuItem
-                                            disabled
-                                            className="text-muted-foreground"
-                                        >
+                                        <DropdownMenuItem disabled>
                                             Agendamento encerrado
                                         </DropdownMenuItem>
                                     )}
                                 </DropdownMenuContent>
                             </DropdownMenu>
                         </div>
+
+                        {/* Ver detalhes — ação secundária */}
+                        <button
+                            type="button"
+                            onClick={() => setDetailsDialogOpen(true)}
+                            className="
+                                mt-3 flex h-10 w-full items-center justify-center gap-2
+                                rounded-xl border border-border bg-secondary/50
+                                text-xs font-medium text-foreground
+                                transition-colors hover:border-primary hover:bg-card-hover
+                            "
+                        >
+                            <Eye size={15} />
+                            Ver detalhes
+                        </button>
+
+                        {/* Aceitar — ação principal */}
+                        {appointment.status === "PENDING" && onStatusChange && (
+                            <Button
+                                type="button"
+                                onClick={handleConfirm}
+                                disabled={confirming}
+                                className="
+                                    mt-2.5 flex h-12 w-full items-center justify-center
+                                    gap-2 rounded-xl bg-primary px-4
+                                    text-[15px] font-bold text-primary-foreground
+                                    shadow-sm transition-all hover:bg-primary-hover
+                                    active:scale-[0.99]
+                                    disabled:cursor-not-allowed disabled:opacity-60
+                                "
+                            >
+                                {confirming ? (
+                                    <>
+                                        <Loader2 size={17} className="animate-spin" />
+                                        Aceitando...
+                                    </>
+                                ) : (
+                                    <>
+                                        <Check size={25} />
+                                        Aceitar
+                                    </>
+                                )}
+                            </Button>
+                        )}
                     </div>
+
+
                 </div>
+
 
                 {/* ================================================= */}
                 {/* DESKTOP */}
@@ -582,16 +511,46 @@ export function AppointmentCard({
 
                             {/* Ações */}
 
-                            <div className="ml-auto flex items-center gap-2">
+                            <div className="flex shrink-0 items-center gap-2">
+                                {appointment.status === "PENDING" && onStatusChange && (
+                                    <Button
+                                        type="button"
+                                        onClick={handleConfirm}
+                                        disabled={confirming}
+                                        className="
+                                            h-9
+                                            gap-1.5
+                                            rounded-xl
+                                            bg-primary
+                                            px-6
+                                            text-xs
+                                            font-semibold
+                                            text-primary-foreground
+                                            hover:bg-primary-hover
+                                            disabled:cursor-not-allowed
+                                            disabled:opacity-60
+                                        "
+                                    >
+                                        {confirming ? (
+                                            <>
+                                                <Loader2 size={14} className="animate-spin" />
+                                                Aceitando...
+                                            </>
+                                        ) : (
+                                            <>
+                                                <Check size={14} />
+                                                Aceitar
+                                            </>
+                                        )}
+                                    </Button>
+                                )}
+
                                 <button
                                     type="button"
-                                    onClick={() =>
-                                        setDetailsDialogOpen(true)
-                                    }
+                                    onClick={() => setDetailsDialogOpen(true)}
                                     className="
                                         inline-flex
-                                        h-10
-                                        w-34
+                                        h-9
                                         items-center
                                         justify-center
                                         gap-2
@@ -599,9 +558,9 @@ export function AppointmentCard({
                                         border
                                         border-border
                                         bg-secondary
-                                        px-4
-                                        text-sm
-                                        font-medium
+                                        px-3
+                                        text-xs
+                                        font-semibold
                                         text-foreground
                                         transition-all
                                         duration-200
@@ -609,46 +568,11 @@ export function AppointmentCard({
                                         hover:bg-card-hover
                                     "
                                 >
-                                    <Eye size={16} />
-
-                                    <span className="text-[12px]">
-                                        Ver detalhes
-                                    </span>
+                                    <Eye size={15} />
+                                    <span>Detalhes</span>
                                 </button>
 
-                                {appointment.status === "PENDING" &&
-                                    onStatusChange && (
-                                        <Button
-                                            type="button"
-                                            onClick={handleConfirm}
-                                            disabled={confirming}
-                                            className="
-                                                gap-2
-                                                bg-primary
-                                                text-primary-foreground
-                                                hover:bg-primary-hover
-                                                disabled:cursor-not-allowed
-                                                disabled:opacity-60
-                                            "
-                                        >
-                                            {confirming ? (
-                                                <>
-                                                    <Loader2
-                                                        size={16}
-                                                        className="animate-spin"
-                                                    />
-
-                                                    Aceitando...
-                                                </>
-                                            ) : (
-                                                <>
-                                                    <Check size={16} />
-
-                                                    Aceitar
-                                                </>
-                                            )}
-                                        </Button>
-                                    )}
+                                {/* Mantenha o DropdownMenu existente abaixo */}
 
                                 <DropdownMenu>
                                     <DropdownMenuTrigger
