@@ -39,6 +39,7 @@ export function MobileBottomNav() {
   return (
     <nav
       className="
+        z-500
         fixed
         inset-x-0
         bottom-0

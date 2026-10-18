@@ -65,10 +65,10 @@ export function ServiceFormDialog(props: ServiceFormDialogProps) {
     }
 
     function ServiceFormDialogContent({
-    open,
-    onOpenChange,
-    service,
-    onSubmit,
+        open,
+        onOpenChange,
+        service,
+        onSubmit,
     }: ServiceFormDialogProps) {
     const isEditing = Boolean(service);
 
@@ -101,7 +101,7 @@ export function ServiceFormDialog(props: ServiceFormDialogProps) {
         if (saving) return;
 
         if (!nextOpen) {
-        setError("");
+            setError("");
         }
 
         onOpenChange(nextOpen);
@@ -113,23 +113,22 @@ export function ServiceFormDialog(props: ServiceFormDialogProps) {
         const file = event.target.files?.[0];
 
         if (!file) return;
-
         setError("");
 
         if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
-        setError(
-            "Formato inválido. Selecione uma imagem JPG, PNG ou WebP.",
-        );
+            setError(
+                "Formato inválido. Selecione uma imagem JPG, PNG ou WebP.",
+            );
 
-        event.target.value = "";
-        return;
+            event.target.value = "";
+            return;
         }
 
         if (file.size > MAX_IMAGE_SIZE) {
-        setError("A imagem deve ter no máximo 4 MB.");
+            setError("A imagem deve ter no máximo 4 MB.");
 
-        event.target.value = "";
-        return;
+            event.target.value = "";
+            return;
         }
 
         setImage(file);
@@ -138,9 +137,9 @@ export function ServiceFormDialog(props: ServiceFormDialogProps) {
         const reader = new FileReader();
 
         reader.onloadend = () => {
-        if (typeof reader.result === "string") {
-            setPreview(reader.result);
-        }
+            if (typeof reader.result === "string") {
+                setPreview(reader.result);
+            }
         };
 
         reader.readAsDataURL(file);
@@ -151,7 +150,7 @@ export function ServiceFormDialog(props: ServiceFormDialogProps) {
         setPreview("");
 
         if (fileInputRef.current) {
-        fileInputRef.current.value = "";
+            fileInputRef.current.value = "";
         }
 
         setRemoveExistingImage(Boolean(service?.imageUrl));
@@ -165,26 +164,26 @@ export function ServiceFormDialog(props: ServiceFormDialogProps) {
         const parsedPrice = Number(price.replace(",", "."));
 
         if (!name.trim()) {
-        setError("Informe o nome do serviço.");
-        return;
+            setError("Informe o nome do serviço.");
+            return;
         }
 
         if (
-        !Number.isFinite(parsedDuration) ||
-        parsedDuration <= 0 ||
-        !Number.isInteger(parsedDuration)
+            !Number.isFinite(parsedDuration) ||
+            parsedDuration <= 0 ||
+            !Number.isInteger(parsedDuration)
         ) {
-        setError("Informe uma duração válida em minutos.");
-        return;
+            setError("Informe uma duração válida em minutos.");
+            return;
         }
 
         if (
-        price.trim() === "" ||
-        !Number.isFinite(parsedPrice) ||
-        parsedPrice < 0
+            price.trim() === "" ||
+            !Number.isFinite(parsedPrice) ||
+            parsedPrice < 0
         ) {
-        setError("Informe um preço válido.");
-        return;
+            setError("Informe um preço válido.");
+            return;
         }
 
         const formData = new FormData();
@@ -206,11 +205,9 @@ export function ServiceFormDialog(props: ServiceFormDialogProps) {
         }
 
         try {
-        setSaving(true);
-
-        await onSubmit(formData);
-
-        onOpenChange(false);
+            setSaving(true);
+            await onSubmit(formData);
+            onOpenChange(false);
         } catch (err) {
         const message =
             err instanceof Error
@@ -219,7 +216,7 @@ export function ServiceFormDialog(props: ServiceFormDialogProps) {
 
         setError(message);
         } finally {
-        setSaving(false);
+            setSaving(false);
         }
     }
 
@@ -230,6 +227,7 @@ export function ServiceFormDialog(props: ServiceFormDialogProps) {
         >
         <DialogContent
             className="
+            z-600
             flex max-h-[90dvh] w-[calc(100%-1.5rem)]
             max-w-4xl flex-col gap-0 overflow-hidden
             border-neutral-800 bg-[#0b0b0b] p-0 text-white
@@ -319,7 +317,7 @@ export function ServiceFormDialog(props: ServiceFormDialogProps) {
                     />
 
                     <p className="text-right text-xs text-neutral-500">
-                    {description.length}/500
+                        {description.length}/500
                     </p>
                 </div>
 
@@ -520,44 +518,47 @@ export function ServiceFormDialog(props: ServiceFormDialogProps) {
             </div>
 
             {/* Botões alinhados à esquerda */}
-            <div className="flex shrink-0 flex-wrap justify-end gap-3
-            border-t border-neutral-800 bg-[#0b0b0b] px-5 py-4 sm:px-6">
+            <div className="flex shrink-0 flex-row justify-end gap-3 border-t border-neutral-800 bg-[#0b0b0b] px-4 py-4 sm:px-6">
                 <Button
-                type="button"
-                disabled={saving}
-                onClick={() => handleOpenChange(false)}
-                className="
-                    border-neutral-700 bg-transparent text-neutral-200
-                    text-[14px] py-5 w-45
-                    hover:bg-neutral-800 hover:text-white
-                "
+                    type="button"
+                    disabled={saving}
+                    onClick={() => handleOpenChange(false)}
+                    className="
+                        h-11 min-w-0 flex-1
+                        border-neutral-700 bg-transparent text-neutral-200
+                        text-[14px]
+                        hover:bg-neutral-800 hover:text-white
+                        sm:flex-none sm:w-45
+                    "
                 >
-                Cancelar
+                    Cancelar
                 </Button>
 
                 <Button
-                type="submit"
-                disabled={saving}
-                className="
-                    font-medium text-white
-                    border border-blue-600
-                    text-[14px] py-5 w-45
-                    bg-primary-hover
-                    hover:bg-primary
-                    hover:border-blue-500
-                    disabled:opacity-60
-                "
+                    type="submit"
+                    disabled={saving}
+                    className="
+                        h-11 min-w-0 flex-1
+                        font-medium text-white
+                        border border-blue-600
+                        text-[14px]
+                        bg-primary-hover
+                        hover:bg-primary
+                        hover:border-blue-500
+                        disabled:opacity-60
+                        sm:flex-none sm:w-45
+                    "
                 >
-                {saving ? (
-                    <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Salvando...
-                    </>
-                ) : isEditing ? (
-                    "Salvar alterações"
-                ) : (
-                    "Criar serviço"
-                )}
+                    {saving ? (
+                        <>
+                            <Loader2 className="mr-2 h-4 w-4 shrink-0 animate-spin" />
+                            <span>Salvando...</span>
+                        </>
+                    ) : isEditing ? (
+                        "Salvar alterações"
+                    ) : (
+                        "Criar serviço"
+                    )}
                 </Button>
             </div>
             </form>

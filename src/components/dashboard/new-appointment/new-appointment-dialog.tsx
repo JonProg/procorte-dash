@@ -559,7 +559,12 @@ export function NewAppointmentDialog({
             <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border bg-background px-5 py-4 sm:px-7 sm:py-5">
             <Button
                 type="button"
-                className="min-w-38 sm:min-w-50 min-h-10 bg-red-800 font-medium"
+                className="                        
+                    h-11 min-w-0 flex-1
+                    border-neutral-700 bg-transparent text-neutral-200
+                    text-[14px]
+                    hover:bg-neutral-800 hover:text-white
+                    sm:flex-none sm:w-15"
                 disabled={saving}
                 onClick={() => {
                 if (step === 1) {
@@ -574,7 +579,16 @@ export function NewAppointmentDialog({
 
             {step < 3 ? (
                 <Button
-                    className="min-w-38 sm:min-w-50 min-h-10 bg-primary hover:bg-primary-hover"
+                    className="                        
+                        h-11 min-w-0 flex-1
+                        font-medium text-white
+                        border border-blue-600
+                        text-[14px]
+                        bg-primary-hover
+                        hover:bg-primary
+                        hover:border-blue-500
+                        disabled:opacity-60
+                        sm:flex-none sm:w-45"
                     onClick={handleNext}
                     disabled={saving}
                 >

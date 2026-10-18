@@ -15,7 +15,7 @@ import {
     LayoutDashboard,
     Loader2,
     LogOut,
-    Smartphone,
+    //Smartphone,
     PackageSearch,
     Scissors,
     Settings,
