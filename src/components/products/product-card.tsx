@@ -63,9 +63,9 @@ export function ProductCard({
         {/* Status do produto */}
         <div className="absolute left-3 top-3 flex flex-wrap gap-2">
           <span
-            className={`rounded-full border px-2.5 py-1 text-xs font-medium ${
+            className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${
               product.active
-                ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
+                ? "border-emerald-500/50 bg-emerald-500/20 text-emerald-600"
                 : "border-neutral-700 bg-black/70 text-neutral-400"
             }`}
           >

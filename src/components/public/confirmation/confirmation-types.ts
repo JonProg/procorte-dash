@@ -1,7 +1,8 @@
 import type {
-    PaymentMethod,
-    PublicBarbershop,
-    PublicService,
+  PublicBarbershop,
+  PublicService,
+  PublicProduct,
+  PaymentMethod,
 } from "@/types/public";
 
 export type VerificationStep =
@@ -42,11 +43,18 @@ export interface BookingConfirmationStepProps {
     submitting: boolean;
     totalPrice: number;
     verificationToken: string | null;
+
     onBack: () => void;
-    onNameChange: (value: string) => void;
-    onPhoneChange: (value: string) => void;
-    onPaymentMethodChange: (
-        value: PaymentMethod | null,
-    ) => void;
+    onNameChange: (name: string) => void;
+    onPhoneChange: (phone: string) => void;
+    onPaymentMethodChange: (method: PaymentMethod) => void;
     onSubmit: () => void;
+
+    // Produtos
+    products: PublicProduct[];
+    selectedProducts: Record<string, number>;
+    onProductQuantityChange: (
+        productId: string,
+        quantity: number,
+    ) => void;
 }

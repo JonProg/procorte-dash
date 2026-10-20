@@ -34,6 +34,7 @@ export interface PublicBarbershop {
 
     workingDays: PublicWorkingDay[];
     services: PublicService[];
+    products: PublicProduct[];
 }
 
 export interface AvailabilityResponse {
@@ -51,4 +52,14 @@ export interface AvailabilityResponse {
     totalPrice: string;
 
     availableSlots: string[];
+}
+
+export interface PublicProduct {
+    id: string;
+    name: string;
+    description?: string | null;
+    sellingPrice: number;
+    stockQuantity: number;
+    imageUrl?: string | null;
+    inStock: boolean;
 }

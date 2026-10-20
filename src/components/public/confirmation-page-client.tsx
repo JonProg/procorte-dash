@@ -11,6 +11,7 @@ import { createBookingStartAt } from "@/lib/booking-date";
 import type {
     PaymentMethod,
     PublicService,
+    PublicProduct,
 } from "@/types/public";
 
 import {
@@ -68,20 +69,13 @@ export function ConfirmationPageClient({
             "customer",
         );
 
-    const [customerName, setCustomerName] =
-        useState("");
+    const [selectedProducts, setSelectedProducts] = useState<Record<string, number>>({});
+    const [customerName, setCustomerName] = useState("");
+    const [customerPhone, setCustomerPhone] = useState("");
+    const [paymentMethod, setPaymentMethod] = useState<PaymentMethod | null>(null);
+    const [submitting, setSubmitting] = useState(false);
 
-    const [customerPhone, setCustomerPhone] =
-        useState("");
-
-    const [paymentMethod, setPaymentMethod] =
-        useState<PaymentMethod | null>(null);
-
-    const [submitting, setSubmitting] =
-        useState(false);
-
-    const selectedServices =
-        useMemo<PublicService[]>(() => {
+    const selectedServices = useMemo<PublicService[]>(() => {
             return barbershop.services.filter(
                 (service) =>
                     serviceIds.includes(
@@ -92,14 +86,37 @@ export function ConfirmationPageClient({
             barbershop.services,
             serviceIds,
         ]);
+    
+    const availableProducts = useMemo<PublicProduct[]>(() => {
+        return (barbershop.products ?? []).filter(
+            (product) => product.inStock,
+        );
+    }, [barbershop.products]);
+
+    const selectedProductItems = useMemo(() => {
+        return availableProducts
+            .filter((product) => (selectedProducts[product.id] ?? 0) > 0)
+            .map((product) => ({
+            productId: product.id,
+            quantity: selectedProducts[product.id],
+        }));
+    }, [availableProducts, selectedProducts]);
 
     const totalPrice = useMemo(() => {
-        return selectedServices.reduce(
-            (total, service) =>
-                total + Number(service.price),
+        const servicesTotal = selectedServices.reduce(
+            (total, service) => total + Number(service.price), 0,
+        );
+
+        const productsTotal = availableProducts.reduce(
+            (total, product) => {
+                const quantity = selectedProducts[product.id] ?? 0;
+                return total + Number(product.sellingPrice) * quantity;
+            },
             0,
         );
-    }, [selectedServices]);
+
+        return servicesTotal + productsTotal;
+    }, [selectedServices, availableProducts, selectedProducts]);
 
         const verification = useBookingVerification({
             slug: barbershop.slug,
@@ -164,39 +181,31 @@ export function ConfirmationPageClient({
                     barbershop.timezone,
                 );
 
-            const body: {
-                customerName: string;
-                customerPhone: string;
-                serviceIds: string[];
-                startAt: string;
-                paymentMethod: PaymentMethod;
-                verificationToken?: string;
-            } = {
-                customerName:
-                    customerName.trim(),
+    const body: {
+        customerName: string;
+        customerPhone: string;
+        serviceIds: string[];
+        startAt: string;
+        paymentMethod: PaymentMethod;
+        verificationToken?: string;
+        products: {
+            productId: string;
+            quantity: number;
+        }[];
+    } = {
+        customerName: customerName.trim(),
+        customerPhone: customerPhone.replace(/\D/g, ""),
+        serviceIds,
+        startAt,
+        paymentMethod,
+        products: selectedProductItems,
+    };
 
-                customerPhone:
-                    customerPhone.replace(
-                        /\D/g,
-                        "",
-                    ),
+    if (verification.verificationToken) {
+        body.verificationToken = verification.verificationToken;
+    }
 
-                serviceIds,
-
-                startAt,
-
-                paymentMethod,
-            };
-
-            if (
-                verification.verificationToken
-            ) {
-                body.verificationToken =
-                    verification.verificationToken;
-            }
-
-            const response =
-                await api.post<{
+    const response =  await api.post<{
                     id: string;
                 }>(
                     `/public/barbershops/${barbershop.slug}/appointments`,
@@ -308,19 +317,26 @@ export function ConfirmationPageClient({
             verificationToken={
                 verification.verificationToken
             }
-            onBack={
-                handleBackFromConfirmation
-            }
-            onNameChange={
-                setCustomerName
-            }
-            onPhoneChange={
-                setCustomerPhone
-            }
-            onPaymentMethodChange={
-                setPaymentMethod
-            }
-            onSubmit={handleSubmit}
+            onBack = { handleBackFromConfirmation }
+            onNameChange = { setCustomerName }
+            onPhoneChange = { setCustomerPhone }
+            onPaymentMethodChange = { setPaymentMethod }
+            onSubmit = { handleSubmit }
+            products={availableProducts}
+            selectedProducts={selectedProducts}
+            onProductQuantityChange={(productId, quantity) => {
+                setSelectedProducts((current) => {
+                    const next = { ...current };
+
+                    if (quantity <= 0) {
+                    delete next[productId];
+                    } else {
+                    next[productId] = quantity;
+                    }
+
+                    return next;
+                });
+            }}
         />
     );
 }

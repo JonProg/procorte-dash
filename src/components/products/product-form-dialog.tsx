@@ -24,34 +24,34 @@ import type { Product, ProductType } from "./products-types";
 const MAX_IMAGE_SIZE = 4 * 1024 * 1024;
 
 const ACCEPTED_TYPES = [
-  "image/jpeg",
-  "image/png",
-  "image/webp",
+    "image/jpeg",
+    "image/png",
+    "image/webp",
 ];
 
 interface ProductFormDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  product?: Product | null;
-  onSubmit: (formData: FormData) => Promise<void>;
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    product?: Product | null;
+    onSubmit: (formData: FormData) => Promise<void>;
 }
 
 const currencyFormatter = new Intl.NumberFormat("pt-BR", {
-  style: "currency",
-  currency: "BRL",
+    style: "currency",
+    currency: "BRL",
 });
 
 function formatCurrency(value: number) {
-  return currencyFormatter.format(value);
+    return currencyFormatter.format(value);
 }
 
 // Mantém os valores monetários em centavos para evitar
 // problemas com ponto e vírgula durante a digitação.
 function formatCents(cents: number) {
-  return (cents / 100).toLocaleString("pt-BR", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
+    return (cents / 100).toLocaleString("pt-BR", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+    });
 }
 
 function parseCurrency(value: string) {
@@ -308,14 +308,8 @@ export function ProductFormDialog({
             "sellingPrice",
             numericSellingPrice.toFixed(2),
         );
-        formData.append(
-            "stockQuantity",
-            String(product?.stockQuantity ?? 0),
-        );
-        formData.append(
-            "minStock",
-            String(product?.minStock ?? 0),
-        );
+        formData.append("stockQuantity", String(stock));
+        formData.append("minStock", String(minimumStock));
 
         formData.append("active", String(active));
         if (image) {
@@ -341,6 +335,7 @@ export function ProductFormDialog({
             <DialogContent
             showCloseButton={false}
             className="
+                z-600
                 flex
                 w-[calc(100vw-1rem)]
                 max-w-270
@@ -387,8 +382,8 @@ export function ProductFormDialog({
             </div>
 
             <form
-            onSubmit={handleSubmit}
-            className="flex min-h-0 flex-1 flex-col overflow-hidden"
+                onSubmit={handleSubmit}
+                className="flex min-h-0 flex-1 flex-col overflow-hidden"
             >
             {/* Conteúdo rolável */}
             <div className="min-h-0 flex-1 overflow-y-auto">
