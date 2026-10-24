@@ -29,6 +29,15 @@ export function CustomersPageHeader({
                     Novo Cliente
                 </Button>
             </div>
+            <div className="min-w-0">
+                <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+                    Clientes
+                </h1>
+
+                <p className="text-sm text-muted-foreground">
+                    Gerencie seus clientes.
+                </p>
+            </div>
         </header>
     );
 }

@@ -10,7 +10,8 @@ export function ProductsPageHeader({
   onCreate,
 }: ProductsPageHeaderProps) {
   return (
-    <header className="flex flex-col gap-4 border-b border-border pb-5 sm:flex-row sm:items-center sm:justify-between">
+    <header className="flex flex-col gap-4 border-b border-border pb-5
+    sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-center gap-3">
         <div className="
           flex

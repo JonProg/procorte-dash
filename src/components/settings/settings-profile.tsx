@@ -1,22 +1,17 @@
+
 "use client";
 
-import { useRef, useState } from "react";
-
-import {
-    Camera,
-    Loader2,
-    Trash2,
-} from "lucide-react";
-
+import { useState } from "react";
+import { Loader2, MapPin, Phone, Store } from "lucide-react";
+import { FaInstagram } from "react-icons/fa";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-
-import Image from "next/image";
-
 import { api } from "@/lib/api";
+
+import { SettingsProfileImage } from "./settings-profile-image";
 
 interface SettingsProfileProps {
     barbershop: {
@@ -24,438 +19,248 @@ interface SettingsProfileProps {
         name: string;
         phone: string;
         address?: string | null;
+        description?: string | null;
+        instagramUrl?: string | null;
         profileImageUrl?: string | null;
     };
-
     onUpdated: () => Promise<void>;
 }
 
 function formatPhone(value: string) {
     const digits = value.replace(/\D/g, "");
 
-    if (digits.length <= 11) {
-        return digits
-            .replace(/^(\d{2})(\d)/, "($1) $2")
-            .replace(/(\d{5})(\d)/, "$1-$2");
-    }
+    if (digits.length > 11) return value;
 
-    return value;
-}
-
-function getInitials(name: string) {
-    return name
-        .trim()
-        .split(/\s+/)
-        .slice(0, 2)
-        .map((part) => part.charAt(0))
-        .join("")
-        .toUpperCase();
+    return digits
+        .replace(/^(\d{2})(\d)/, "($1) $2")
+        .replace(/(\d{5})(\d)/, "$1-$2");
 }
 
 export function SettingsProfile({
     barbershop,
     onUpdated,
 }: SettingsProfileProps) {
-    const inputRef =
-        useRef<HTMLInputElement>(null);
-
-    const [name, setName] = useState(
-        barbershop.name,
+    const [name, setName] = useState(barbershop.name);
+    const [phone, setPhone] = useState(formatPhone(barbershop.phone));
+    const [address, setAddress] = useState(barbershop.address ?? "");
+    const [description, setDescription] = useState(
+        barbershop.description ?? "",
     );
-
-    const [phone, setPhone] = useState(
-        formatPhone(barbershop.phone),
+    const [instagramUrl, setInstagramUrl] = useState(
+        barbershop.instagramUrl ?? "",
     );
-
-    const [address, setAddress] = useState(
-        barbershop.address ?? "",
-    );
-
-    const [saving, setSaving] =
-        useState(false);
-
-    const [imageUrl, setImageUrl] =
-        useState<string | null>(
-            barbershop.profileImageUrl ?? null,
-        );
-
-    const [uploadingImage, setUploadingImage] =
-        useState(false);
+    const [saving, setSaving] = useState(false);
 
     async function handleSave() {
         if (!name.trim()) {
-            toast.error(
-                "Informe o nome da barbearia.",
-            );
+            toast.error("Informe o nome da barbearia.");
             return;
         }
 
-        if (!phone.trim()) {
-            toast.error(
-                "Informe o WhatsApp da barbearia.",
-            );
+        const digits = phone.replace(/\D/g, "");
+
+        if (digits.length < 10 || digits.length > 13) {
+            toast.error("Informe um número de WhatsApp válido.");
             return;
+        }
+
+        const normalizedInstagram = instagramUrl.trim();
+
+        if (normalizedInstagram) {
+            try {
+                const parsed = new URL(normalizedInstagram);
+
+                if (
+                    parsed.protocol !== "https:" &&
+                    parsed.protocol !== "http:"
+                ) {
+                    throw new Error("URL inválida");
+                }
+            } catch {
+                toast.error(
+                    "Informe o link completo do Instagram, incluindo https://.",
+                );
+                return;
+            }
         }
 
         try {
             setSaving(true);
 
-            await api.patch(
-                "/barbershops/profile",
-                {
-                    name: name.trim(),
-                    phone: phone.replace(/\D/g, ""),
-                    address:
-                        address.trim() || null,
-                },
-            );
+            await api.patch("/barbershops/profile", {
+                name: name.trim(),
+                phone: digits,
+                address: address.trim() || null,
+                description: description.trim() || null,
+                instagramUrl: normalizedInstagram || null,
+            });
 
             await onUpdated();
 
-            toast.success(
-                "Perfil atualizado",
-                {
-                    description:
-                        "Os dados da sua barbearia foram atualizados.",
-                },
-            );
+            toast.success("Perfil atualizado", {
+                description: "As informações da sua barbearia foram salvas.",
+            });
         } catch (error) {
             console.error(error);
-
-            toast.error(
-                "Não foi possível atualizar o perfil.",
-            );
+            toast.error("Não foi possível atualizar o perfil.");
         } finally {
             setSaving(false);
         }
     }
 
-    async function handleImageChange(
-        event: React.ChangeEvent<HTMLInputElement>,
-    ) {
-        const file =
-            event.target.files?.[0];
-
-        if (!file) {
-            return;
-        }
-
-        if (
-            ![
-                "image/jpeg",
-                "image/png",
-                "image/webp",
-            ].includes(file.type)
-        ) {
-            toast.error(
-                "Formato de imagem inválido",
-                {
-                    description:
-                        "Use JPG, PNG ou WebP.",
-                },
-            );
-
-            event.target.value = "";
-            return;
-        }
-
-        if (file.size > 4 * 1024 * 1024) {
-            toast.error(
-                "Imagem muito grande",
-                {
-                    description:
-                        "O tamanho máximo é 4 MB.",
-                },
-            );
-
-            event.target.value = "";
-            return;
-        }
-
-        try {
-            setUploadingImage(true);
-
-            const formData = new FormData();
-
-            formData.append("image", file);
-
-            const response = await api.patch(
-                "/barbershops/profile/image",
-                formData,
-            );
-
-            const updatedImage =
-                response.data?.profileImageUrl ??
-                response.data?.imageUrl ??
-                null;
-
-            setImageUrl(updatedImage);
-
-            await onUpdated();
-
-            toast.success(
-                "Foto atualizada",
-            );
-        } catch (error) {
-            console.error(error);
-
-            toast.error(
-                "Não foi possível atualizar a foto.",
-            );
-        } finally {
-            setUploadingImage(false);
-
-            if (inputRef.current) {
-                inputRef.current.value = "";
-            }
-        }
-    }
-
-    async function handleRemoveImage() {
-        if (
-            !imageUrl ||
-            uploadingImage
-        ) {
-            return;
-        }
-
-        try {
-            setUploadingImage(true);
-
-            await api.delete(
-                "/barbershops/profile/image",
-            );
-
-            setImageUrl(null);
-
-            await onUpdated();
-
-            toast.success(
-                "Foto removida",
-            );
-        } catch (error) {
-            console.error(error);
-
-            toast.error(
-                "Não foi possível remover a foto.",
-            );
-        } finally {
-            setUploadingImage(false);
-        }
-    }
+    const fieldClass =
+        "border-input bg-secondary text-foreground placeholder:text-muted-foreground focus-visible:ring-ring";
 
     return (
-        <section className="rounded-2xl border border-neutral-800 bg-[#0b0b0b]">
-            {/* Header */}
-            <div className="border-b border-neutral-800 px-5 py-5 md:px-6">
-                <h2 className="text-base font-semibold text-white">
-                    Perfil da barbearia
-                </h2>
+        <section className="overflow-hidden rounded-xl border border-border bg-card">
+            <header className="border-b border-border px-5 py-5 md:px-6">
+                <div className="flex items-center gap-3">
+                    <div className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                        <Store size={20} />
+                    </div>
 
-                <p className="mt-1 text-xs text-neutral-500">
-                    Atualize as informações que aparecem para seus clientes.
-                </p>
-            </div>
+                    <div>
+                        <h2 className="text-base font-semibold text-card-foreground">
+                            Perfil da barbearia
+                        </h2>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                            Gerencie as informações exibidas aos seus clientes.
+                        </p>
+                    </div>
+                </div>
+            </header>
 
             <div className="space-y-6 p-5 md:p-6">
-                {/* Foto */}
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-                    <div className="relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full border border-neutral-700 bg-[#151515]">
-                        {imageUrl ? (
-                            <Image
-                                src={imageUrl}
-                                alt={`Foto da ${name}`}
-                                fill
-                                unoptimized
-                                sizes="96px"
-                                className="object-cover"
-                            />
-                        ) : (
-                            <span className="text-2xl font-semibold text-emerald-400">
-                                {getInitials(name)}
-                            </span>
-                        )}
+                <SettingsProfileImage
+                    name={name}
+                    profileImageUrl={barbershop.profileImageUrl}
+                    onUpdated={onUpdated}
+                />
 
-                        {uploadingImage && (
-                            <div className="absolute inset-0 flex items-center justify-center bg-black/70">
-                                <Loader2
-                                    size={22}
-                                    className="animate-spin text-emerald-400"
-                                />
-                            </div>
-                        )}
+                <div className="space-y-4">
+                    <div className="flex items-center gap-2">
+                        <Store size={16} className="text-primary" />
+                        <h3 className="text-sm font-semibold text-card-foreground">
+                            Informações gerais
+                        </h3>
                     </div>
 
-                    <div className="min-w-0">
-                        <p className="text-sm font-medium text-white">
-                            Foto de perfil
-                        </p>
-
-                        <p className="mt-1 max-w-md text-xs leading-5 text-neutral-500">
-                            Essa foto será exibida para seus clientes na página pública da barbearia.
-                        </p>
-
-                        <div className="mt-3 flex flex-wrap gap-2">
-                            <Button
-                                type="button"
-                                variant="outline"
-                                disabled={uploadingImage}
-                                onClick={() =>
-                                    inputRef.current?.click()
-                                }
-                                className="
-                                    h-9
-                                    gap-2
-                                    border-neutral-800
-                                    bg-neutral-950
-                                    text-xs
-                                "
+                    <div className="grid gap-5 md:grid-cols-2">
+                        <div className="space-y-2">
+                            <label
+                                htmlFor="barbershop-name"
+                                className="text-sm font-medium text-card-foreground"
                             >
-                                <Camera size={15} />
-
-                                {imageUrl
-                                    ? "Alterar foto"
-                                    : "Adicionar foto"}
-                            </Button>
-
-                            {imageUrl && (
-                                <Button
-                                    type="button"
-                                    variant="ghost"
-                                    disabled={uploadingImage}
-                                    onClick={
-                                        handleRemoveImage
-                                    }
-                                    className="
-                                        h-9
-                                        gap-2
-                                        text-xs
-                                        text-red-400
-                                        hover:bg-red-500/10
-                                        hover:text-red-400
-                                    "
-                                >
-                                    <Trash2 size={15} />
-                                    Remover
-                                </Button>
-                            )}
+                                Nome da barbearia
+                            </label>
+                            <Input
+                                id="barbershop-name"
+                                value={name}
+                                onChange={(event) => setName(event.target.value)}
+                                placeholder="Ex.: Barbearia do João"
+                                className={fieldClass}
+                            />
                         </div>
 
-                        <input
-                            ref={inputRef}
-                            type="file"
-                            accept="image/jpeg,image/png,image/webp"
-                            className="hidden"
-                            onChange={
-                                handleImageChange
-                            }
-                        />
-                    </div>
-                </div>
-
-                {/* Campos */}
-                <div className="grid gap-5 md:grid-cols-2">
-                    <div className="space-y-2">
-                        <label className="text-sm font-medium text-white">
-                            Nome da barbearia
-                        </label>
-
-                        <Input
-                            value={name}
-                            onChange={(event) =>
-                                setName(
-                                    event.target.value,
-                                )
-                            }
-                            placeholder="Ex.: Barbearia do João"
-                            className="
-                                border-neutral-800
-                                bg-[#101010]
-                                text-white
-                                placeholder:text-neutral-600
-                            "
-                        />
+                        <div className="space-y-2">
+                            <label
+                                htmlFor="barbershop-phone"
+                                className="flex items-center gap-2 text-sm font-medium text-card-foreground"
+                            >
+                                <Phone size={14} className="text-muted-foreground" />
+                                WhatsApp
+                            </label>
+                            <Input
+                                id="barbershop-phone"
+                                type="tel"
+                                value={phone}
+                                onChange={(event) =>
+                                    setPhone(formatPhone(event.target.value))
+                                }
+                                placeholder="(83) 99999-9999"
+                                className={fieldClass}
+                            />
+                        </div>
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-sm font-medium text-white">
-                            WhatsApp
+                        <label
+                            htmlFor="barbershop-address"
+                            className="flex items-center gap-2 text-sm font-medium text-card-foreground"
+                        >
+                            <MapPin size={14} className="text-muted-foreground" />
+                            Endereço
                         </label>
-
-                        <Input
-                            value={phone}
-                            onChange={(event) =>
-                                setPhone(
-                                    formatPhone(
-                                        event.target.value,
-                                    ),
-                                )
-                            }
-                            placeholder="(83) 99999-9999"
-                            className="
-                                border-neutral-800
-                                bg-[#101010]
-                                text-white
-                                placeholder:text-neutral-600
-                            "
+                        <Textarea
+                            id="barbershop-address"
+                            value={address}
+                            onChange={(event) => setAddress(event.target.value)}
+                            placeholder="Rua, número, bairro e cidade"
+                            rows={2}
+                            className={`${fieldClass} resize-none`}
                         />
+                    </div>
+
+                    <div className="space-y-2">
+                        <label
+                            htmlFor="barbershop-description"
+                            className="text-sm font-medium text-card-foreground"
+                        >
+                            Sobre a barbearia
+                        </label>
+                        <Textarea
+                            id="barbershop-description"
+                            value={description}
+                            onChange={(event) =>
+                                setDescription(event.target.value)
+                            }
+                            placeholder="Conte um pouco sobre sua barbearia, seus diferenciais e serviços."
+                            rows={4}
+                            maxLength={500}
+                            className={`${fieldClass} resize-y`}
+                        />
+                        <p className="text-right text-xs text-muted-foreground">
+                            {description.length}/500 caracteres
+                        </p>
+                    </div>
+
+                    <div className="space-y-2">
+                        <label
+                            htmlFor="barbershop-instagram"
+                            className="flex items-center gap-2 text-sm font-medium text-card-foreground"
+                        >
+                            <FaInstagram size={14} className="text-muted-foreground" />
+                            Instagram
+                        </label>
+                        <Input
+                            id="barbershop-instagram"
+                            type="url"
+                            value={instagramUrl}
+                            onChange={(event) =>
+                                setInstagramUrl(event.target.value)
+                            }
+                            placeholder="https://www.instagram.com/suabarbearia"
+                            className={fieldClass}
+                        />
+                        <p className="text-xs text-muted-foreground">
+                            Opcional. Informe o link completo do perfil.
+                        </p>
                     </div>
                 </div>
 
-                {/* Endereço */}
-                <div className="space-y-2">
-                    <label className="text-sm font-medium text-white">
-                        Endereço
-                    </label>
-
-                    <Textarea
-                        value={address}
-                        onChange={(event) =>
-                            setAddress(
-                                event.target.value,
-                            )
-                        }
-                        placeholder="Informe o endereço da sua barbearia"
-                        rows={3}
-                        className="
-                            resize-none
-                            border-neutral-800
-                            bg-[#101010]
-                            text-white
-                            placeholder:text-neutral-600
-                        "
-                    />
-                </div>
-
-                {/* Footer */}
-                <div className="flex justify-end border-t border-neutral-800 pt-5">
+                <footer className="flex justify-end border-t border-border pt-5">
                     <Button
                         type="button"
                         onClick={handleSave}
                         disabled={saving}
-                        className="
-                            h-10
-                            gap-2
-                            bg-emerald-500
-                            px-5
-                            text-sm
-                            font-semibold
-                            text-black
-                            hover:bg-emerald-400
-                        "
+                        className="h-10 gap-2 bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
                     >
                         {saving && (
-                            <Loader2
-                                size={16}
-                                className="animate-spin"
-                            />
+                            <Loader2 size={16} className="animate-spin" />
                         )}
-
-                        {saving
-                            ? "Salvando..."
-                            : "Salvar alterações"}
+                        {saving ? "Salvando..." : "Salvar alterações"}
                     </Button>
-                </div>
+                </footer>
             </div>
         </section>
     );

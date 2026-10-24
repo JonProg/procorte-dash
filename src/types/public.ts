@@ -25,7 +25,8 @@ export interface PublicBarbershop {
     name: string;
     phone: string;
     address: string | null;
-
+    description: string | null;
+    instagramUrl: string | null;
     profileImageUrl: string | null;
     
     breakStart: string | null;

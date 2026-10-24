@@ -16,6 +16,7 @@ export function ServicesGrid({
                 <p className="text-sm font-medium text-white">
                     Nenhum serviço disponível
                 </p>
+
                 <p className="mt-1 text-xs text-neutral-600">
                     Tente novamente mais tarde.
                 </p>
@@ -24,12 +25,14 @@ export function ServicesGrid({
     }
 
     return (
-        <div className="
-            mx-auto grid w-full 
-            grid-cols-1 gap-4
-            sm:grid-cols-3 sm:gap-5
-            lg:gap-6
-        ">
+        <div
+            className="
+                mx-auto grid w-full min-w-0
+                grid-cols-2 items-stretch gap-3
+                sm:grid-cols-2 sm:gap-5
+                lg:grid-cols-4 lg:gap-5
+            "
+        >
             {services.map((service) => (
                 <PublicServiceCard
                     key={service.id}
@@ -40,4 +43,3 @@ export function ServicesGrid({
         </div>
     );
 }
-

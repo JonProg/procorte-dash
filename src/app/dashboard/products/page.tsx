@@ -13,6 +13,7 @@ import { ProductsToolbar } from "@/components/products/products-toolbar";
 import { ProductsGrid } from "@/components/products/products-grid";
 import { ProductFormDialog } from "@/components/products/product-form-dialog";
 import { ProductStockDialog } from "@/components/products/product-stock-dialog";
+import { ProductDeleteDialog } from "@/components/products/product-delete-dialog";
 
 import type {
     Product,
@@ -43,6 +44,10 @@ export default function ProductsPage() {
 
     const [stockOpen, setStockOpen] = useState(false);
     const [stockProduct, setStockProduct] = useState<Product | null>(null);
+
+    const [deleteOpen, setDeleteOpen] = useState(false);
+    const [deleteProduct, setDeleteProduct] = useState<Product | null>(null);
+    const [deleting, setDeleting] = useState(false);
 
     const [saving, setSaving] = useState(false);
 
@@ -137,6 +142,33 @@ export default function ProductsPage() {
         setFormOpen(true);
     }
 
+    function handleDelete(product: Product) {
+        setDeleteProduct(product);
+        setDeleteOpen(true);
+    }
+
+    async function confirmDelete() {
+        if (!deleteProduct || deleting) return;
+
+        try {
+            setDeleting(true);
+
+            await api.delete(`/products/${deleteProduct.id}`);
+
+            toast.success("Produto desativado com sucesso.");
+            setDeleteOpen(false);
+            setDeleteProduct(null);
+
+            await loadProducts();
+        } catch (error) {
+            console.error("Erro ao desativar produto:", error);
+            toast.error("Não foi possível desativar o produto.");
+            throw error;
+        } finally {
+            setDeleting(false);
+        }
+    }
+
     // Recebe o FormData criado pelo ProductFormDialog.
     async function handleProductSubmit(formData: FormData) {
         if (saving) {
@@ -195,28 +227,6 @@ export default function ProductsPage() {
         }
     }
 
-    // Desativa o produto preservando o histórico.
-    async function handleDelete(product: Product) {
-        const confirmed = window.confirm(
-        `Deseja desativar o produto "${product.name}"? O histórico será preservado.`,
-        );
-
-        if (!confirmed) {
-        return;
-        }
-
-        try {
-        await api.delete(`/products/${product.id}`);
-
-        toast.success("Produto desativado com sucesso.");
-
-        await loadProducts();
-        } catch (error) {
-        console.error("Erro ao desativar produto:", error);
-        toast.error("Não foi possível desativar o produto.");
-        }
-    }
-
     // Registra uma movimentação de estoque.
     async function handleAdjustStock(data: StockMovementData) {
         if (!stockProduct) {
@@ -224,20 +234,20 @@ export default function ProductsPage() {
         }
 
         try {
-        await api.post(`/products/${stockProduct.id}/stock`, data);
+            await api.post(`/products/${stockProduct.id}/stock`, data);
 
-        toast.success("Estoque atualizado com sucesso.");
+            toast.success("Estoque atualizado com sucesso.");
 
-        setStockOpen(false);
-        setStockProduct(null);
+            setStockOpen(false);
+            setStockProduct(null);
 
         await loadProducts();
         } catch (error) {
-        console.error("Erro ao ajustar estoque:", error);
+            console.error("Erro ao ajustar estoque:", error);
 
-        toast.error("Não foi possível ajustar o estoque.", {
-            description: "Confira a quantidade informada e tente novamente.",
-        });
+            toast.error("Não foi possível ajustar o estoque.", {
+                description: "Confira a quantidade informada e tente novamente.",
+            });
         }
     }
 
@@ -298,11 +308,25 @@ export default function ProductsPage() {
             />
 
             <ProductStockDialog
-                key={`${stockProduct?.id ?? "stock"}-${stockOpen}`}
                 open={stockOpen}
                 product={stockProduct}
                 onOpenChange={setStockOpen}
                 onSubmit={handleAdjustStock}
+            />
+
+            <ProductDeleteDialog
+                open={deleteOpen}
+                onOpenChange={(open) => {
+                    if (!deleting) {
+                        setDeleteOpen(open);
+
+                        if (!open) {
+                            setDeleteProduct(null);
+                        }
+                    }
+                }}
+                product={deleteProduct}
+                onConfirm={confirmDelete}
             />
         </DashboardPage>
     );

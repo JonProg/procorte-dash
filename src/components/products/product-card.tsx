@@ -66,7 +66,7 @@ export function ProductCard({
             className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${
               product.active
                 ? "border-emerald-500/50 bg-emerald-500/20 text-emerald-600"
-                : "border-neutral-700 bg-black/70 text-neutral-400"
+                : "border-red-500/50 bg-red-500/20 text-red-600"
             }`}
           >
             {product.active ? "Ativo" : "Inativo"}
@@ -125,9 +125,10 @@ export function ProductCard({
             type="button"
             variant="outline"
             onClick={() => onEdit(product)}
-            className="border-neutral-800 bg-transparent text-neutral-200 hover:bg-neutral-900"
+            className="border-neutral-800 bg-transparent text-neutral-200 hover:bg-neutral-900
+            hover:cursor-pointer"
           >
-            <Pencil size={15} className="mr-2" />
+            <Pencil size={15} className="mr-1"/>
             Editar
           </Button>
 
@@ -135,9 +136,10 @@ export function ProductCard({
             type="button"
             variant="outline"
             onClick={() => onToggleActive(product)}
-            className="border-neutral-800 bg-transparent text-neutral-200 hover:bg-neutral-900"
+            className="border-neutral-800 bg-transparent text-neutral-200 hover:bg-neutral-900
+            hover:cursor-pointer"
           >
-            <Power size={15} className="mr-2" />
+            <Power size={15} className="mr-1" />
             {product.active ? "Desativar" : "Ativar"}
           </Button>
         </div>
@@ -148,9 +150,11 @@ export function ProductCard({
             type="button"
             variant="outline"
             onClick={() => onAdjustStock(product)}
-            className="border-neutral-800 bg-transparent text-neutral-200 hover:border-emerald-500/40 hover:bg-emerald-500/5 hover:text-emerald-400"
+            className="border-neutral-800 bg-transparent text-neutral-200
+            hover:border-emerald-500/40 hover:bg-emerald-500/5 hover:text-emerald-400
+            hover:cursor-pointer"
           >
-            <PackagePlus size={15} className="mr-2" />
+            <PackagePlus size={15} className="mr-1" />
             Estoque
           </Button>
 
@@ -158,9 +162,11 @@ export function ProductCard({
             type="button"
             variant="outline"
             onClick={() => onDelete(product)}
-            className="border-neutral-800 bg-transparent text-neutral-400 hover:border-red-500/30 hover:bg-red-500/5 hover:text-red-400"
+            className="border-neutral-800 bg-transparent text-neutral-400 
+            hover:border-red-500/30 hover:bg-red-500/5 hover:text-red-400
+            hover:cursor-pointer"
           >
-            <Trash2 size={15} className="mr-2" />
+            <Trash2 size={15} className="mr-1" />
             Excluir
           </Button>
         </div>

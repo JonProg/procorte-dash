@@ -16,9 +16,10 @@ import {
     Loader2,
     LogOut,
     //Smartphone,
+    CalendarClock,
     PackageSearch,
     Scissors,
-    Settings,
+    Store,
     Users,
     Wallet,
     X,
@@ -100,10 +101,16 @@ export function DashboardSidebar() {
             label: "Produtos",
         },
         {
-            href: "/dashboard/settings",
-            icon: <Settings size={17} />,
-            label: "Configurações",
+            href: "/dashboard/barbershop",
+            icon: <Store size={17} />,
+            label: "Minha Barbearia",
         },
+        {
+            href: "/dashboard/schedule",
+            icon: <CalendarClock size={17} />,
+            label: "Gestão de Horários",
+        },
+
     ];
 
     async function handleLogout() {
