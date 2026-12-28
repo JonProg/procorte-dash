@@ -187,19 +187,6 @@ O design conta com:
 
 ---
 
-## 🔮 Roadmap
-
-- [ ] Programa de fidelidade
-- [ ] Relatórios financeiros
-- [ ] Gestão de comissões
-- [ ] Pagamentos via Pix
-- [ ] Agendamento público por QR Code
-- [ ] Inteligência artificial no atendimento
-- [ ] Analytics avançado
-- [ ] Suporte a múltiplas unidades
-
----
-
 ## 👨‍💻 Autor
 
 Desenvolvido por **Jonas**.
